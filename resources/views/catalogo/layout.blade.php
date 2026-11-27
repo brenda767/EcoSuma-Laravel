@@ -12,8 +12,16 @@
         <div class="eco-shell eco-header-inner">
             <a class="eco-brand" href="{{ route('materiales.index') }}"><span class="eco-mark" aria-hidden="true"></span>EcoSuma</a>
             <nav class="eco-nav" aria-label="Navegación principal">
-                <a href="{{ route('materiales.index') }}" @if($seccion === 'materiales') aria-current="true" @endif>Materiales</a>
-                <a href="{{ route('centros.index') }}" @if($seccion === 'centros') aria-current="true" @endif>Centros de acopio</a>
+                <a href="{{ route('materiales.index') }}" @if(($seccion ?? null) === 'materiales') aria-current="true" @endif>Materiales</a>
+                <a href="{{ route('centros.index') }}" @if(($seccion ?? null) === 'centros') aria-current="true" @endif>Centros de acopio</a>
+                @isset($identidad)
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" @if(request()->routeIs('login', 'login.iniciar')) aria-current="page" @endif>Iniciar sesión</a>
+                @endisset
             </nav>
         </div>
     </header>

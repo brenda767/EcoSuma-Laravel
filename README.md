@@ -43,6 +43,16 @@ La API llama `puntosPorKg` a la tasa del material y no incluye la unidad de medi
 
 En Windows, el cliente de Ktor utiliza el almacén de certificados del sistema cuando la extensión cURL lo admite. Las solicitudes HTTPS mantienen la verificación TLS.
 
+## Acceso web y paneles
+
+La pantalla `/iniciar-sesion` informa que el acceso está pendiente. Laravel protege los paneles con la sesión del servidor y una política de rol. En esta fase, solo las pruebas crean una identidad de sesión. El guard Eloquent de la plantilla queda disponible en la configuración y las rutas de EcoSuma usan únicamente el contrato `IdentidadEcoSuma`. El catálogo de materiales y centros sigue disponible para visitantes.
+
+El contrato de sesión contiene el ID canónico de Ktor, el nombre, el rol y el ID del centro cuando corresponde a ACOPIO. El middleware obtiene esos datos de la sesión y los pasa al controlador. Las políticas delimitan la actividad del ciudadano por titular, las operaciones de acopio por centro y las consultas generales y altas de personal por rol administrador.
+
+Para habilitar el acceso real, Ktor debe verificar las credenciales contra usuarios de PostgreSQL activos mediante hashes de contraseñas, limitar los intentos de acceso y emitir una credencial de sesión verificable, de duración limitada y revocable. También debe proveer una operación de identidad que devuelva el ID canónico, el rol y la asignación de centro vigentes. Cada operación privada debe comprobar la credencial y autorizar titularidad, centro y rol en el servidor. La creación de cuentas ACOPIO debe quedar auditada.
+
+Una vez disponible ese contrato, Laravel podrá validar la identidad con Ktor por HTTPS, regenerar el ID de sesión al autenticar y guardar la identidad y credencial de Ktor únicamente en el servidor. La sesión debe caducar con la credencial y cerrarse al revocarla o al recibir un rechazo de identidad. En producción se requiere HTTPS con `SESSION_SECURE_COOKIE=true`, cookie `HttpOnly`, `SameSite=Lax` y un almacén de sesiones del lado del servidor. El cierre local actual invalida la sesión y renueva su token CSRF. La revocación remota se incorporará junto con el contrato de Ktor.
+
 ## Flujo de trabajo con Git
 
 - `main` contiene la versión estable.
