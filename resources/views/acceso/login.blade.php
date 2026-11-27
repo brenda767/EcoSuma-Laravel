@@ -9,18 +9,18 @@
 
         <section class="eco-card eco-access-card" aria-labelledby="titulo-acceso">
             <h2 id="titulo-acceso">Acceso a EcoSuma Web</h2>
-            <p id="estado-acceso" class="eco-access-status">El inicio de sesión aún no está disponible. Puedes consultar los materiales y centros de acopio como visitante.</p>
-            <form method="post" action="{{ route('login.iniciar') }}" aria-describedby="estado-acceso">
+            @if($errors->any()) <p class="eco-access-status" role="alert">{{ $errors->first() }}</p> @endif
+            <form method="post" action="{{ route('login.iniciar') }}">
                 @csrf
-                <fieldset class="eco-access-fields" disabled>
+                <fieldset class="eco-access-fields">
                     <label for="correo">Correo electrónico</label>
-                    <input id="correo" type="email" autocomplete="username">
+                    <input id="correo" name="email" type="email" autocomplete="username" value="{{ is_string(old('email')) ? old('email') : '' }}" required>
                     <label for="contrasena">Contraseña</label>
-                    <input id="contrasena" type="password" autocomplete="current-password">
+                    <input id="contrasena" name="password" type="password" autocomplete="current-password" required>
                     <button class="eco-button" type="submit">Iniciar sesión</button>
                 </fieldset>
             </form>
-            <a class="eco-text-link" href="{{ route('materiales.index') }}">Consultar materiales</a>
+            <a class="eco-text-link" href="{{ route('registro') }}">Crear cuenta ciudadana</a>
         </section>
     </div>
 @endsection

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Services\CatalogoPublico;
+use App\Services\Ktor\Catalogo;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -15,6 +17,7 @@ class CatalogoTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        $this->app->bind(CatalogoPublico::class, Catalogo::class);
         config(['services.ktor.url' => self::BASE]);
         Http::preventStrayRequests();
     }

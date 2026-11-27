@@ -1,6 +1,6 @@
 # EcoSuma Web
 
-EcoSuma Web es una aplicación universitaria que busca fomentar el reciclaje mediante el registro de aportes y un sistema de recompensas ambientales. El repositorio contiene la base técnica del proyecto.
+EcoSuma Web es una aplicación universitaria para registrar reciclajes, acreditar EcoPuntos y canjear beneficios. Funciona de forma independiente sobre MySQL local.
 
 ## Tecnologías
 
@@ -11,47 +11,76 @@ EcoSuma Web es una aplicación universitaria que busca fomentar el reciclaje med
 
 ## Requisitos
 
-- PHP 8.5 recomendado para este entorno, con las extensiones PDO, pdo_mysql, OpenSSL, Mbstring, cURL, Fileinfo, XML y ZIP.
+- PHP 8.5 recomendado, con PDO, pdo_mysql, OpenSSL, Mbstring, cURL, Fileinfo, XML y ZIP. Habilita también pdo_sqlite para la suite automatizada habitual.
 - Composer 2, Node.js 22.12 o posterior, npm y Git.
-- MySQL 8.0 para las funciones que requieran persistencia.
+- MySQL 8.0 con InnoDB. Cuenta de base de datos limitada a la base dedicada de EcoSuma.
 
 ## Instalación local en Windows
 
-Desde la raíz del repositorio, ejecuta en PowerShell:
+Prepara una base MySQL vacía llamada `ecosuma_laravel` en `127.0.0.1` y una cuenta con permisos sobre esa base. Copia `.env.example` a `.env` en la primera instalación. Configura `APP_ENV=local`, `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_DATABASE=ecosuma_laravel`, el puerto local y las credenciales de esa cuenta. Deja `DB_URL` y `DB_SOCKET` vacíos. Desde la raíz del repositorio:
 
 ```powershell
 composer install
-Copy-Item .env.example .env
 php artisan key:generate
+php artisan ecosuma:preparar --demo
 npm.cmd ci
 npm.cmd run build
 php artisan test
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=8004
 ```
 
-El comando de copia de la plantilla se ejecuta en la primera instalación. Abre [EcoSuma Web](http://127.0.0.1:8000) mientras el servidor esté en ejecución.
+Usa `key:generate` solo para una instalación nueva. Si Laravel tiene la configuración en caché, ejecuta `php artisan config:clear` antes de preparar la base. `ecosuma:preparar` verifica el entorno, el host, el puerto y la base seleccionada antes de migrar. La opción `--demo` agrega materiales, un centro, un beneficio y tres cuentas ficticias con contraseñas aleatorias. El seeder exige el entorno local y la base dedicada incluso al invocarlo directamente. Los accesos iniciales se guardan en `storage/app/private/ecosuma-demo-access.txt`, excluido de Git y fuera del directorio público. Ejecuta esa opción una sola vez. Las siguientes ejecuciones de `ecosuma:preparar` aplican solo migraciones pendientes.
 
-La configuración de ejemplo apunta a MySQL en `127.0.0.1:3306` y usa `ecosuma` como nombre de base de datos. Las credenciales locales se guardan únicamente en `.env`. La página inicial y las pruebas de esta fase funcionan sin una base de datos MySQL creada.
+## Reinicio de la instancia local en Windows
 
-## Catálogo de Ktor
+La instancia aislada de este equipo escucha en `127.0.0.1:3317` y utiliza `%LOCALAPPDATA%\EcoSuma-MySQL-local\my.ini`. Conserva ese directorio de datos, el archivo de configuración y el `.env` local. Después de reiniciar la computadora, ejecuta desde la raíz del proyecto:
 
-En el archivo `.env`, asigna a `KTOR_API_URL` la URL base de la API de EcoSuma, sin el sufijo `/api`. Por ejemplo, para un Ktor que ya esté en ejecución en el puerto 8080 de tu equipo, usa `KTOR_API_URL=http://127.0.0.1:8080`. Para un entorno remoto, utiliza su URL HTTPS. Si la configuración está en caché, ejecuta `php artisan config:clear` para aplicar el cambio.
+```powershell
+$ini = Join-Path $env:LOCALAPPDATA 'EcoSuma-MySQL-local\my.ini'
+$mysqld = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe'
+if (-not (Test-NetConnection 127.0.0.1 -Port 3317 -InformationLevel Quiet)) {
+    Start-Process -FilePath $mysqld -ArgumentList ('--defaults-file="' + $ini + '"') -WindowStyle Hidden
+}
+Test-NetConnection 127.0.0.1 -Port 3317 -InformationLevel Quiet
+php artisan serve --host=127.0.0.1 --port=8004
+```
 
-Abre `/materiales` para consultar materiales y `/centros-acopio` para ver los centros o buscar por coordenadas. El catálogo utiliza las lecturas públicas de Ktor. Si falta la URL o Ktor no está disponible, la interfaz muestra un mensaje de estado. Las pruebas de catálogo simulan las respuestas de Ktor y se ejecutan con `php artisan test`.
+El último chequeo de conectividad debe devolver `True` antes de abrir Laravel. Si MySQL todavía está arrancando, repite el chequeo. Abre [EcoSuma Web](http://127.0.0.1:8004). El reinicio normal utiliza las migraciones y datos ya guardados. Si hay migraciones nuevas, ejecuta `php artisan ecosuma:preparar` por separado.
 
-La API llama `puntosPorKg` a la tasa del material y no incluye la unidad de medida en la respuesta. La interfaz muestra la tasa sin asignarle una unidad.
+## Flujo local
 
-En Windows, el cliente de Ktor utiliza el almacén de certificados del sistema cuando la extensión cURL lo admite. Las solicitudes HTTPS mantienen la verificación TLS.
+Las rutas públicas `/materiales` y `/centros-acopio` leen MySQL local. El inicio de sesión en `/iniciar-sesion` usa el guard de sesión de Laravel y el hash de la contraseña. En `/registro` se crean únicamente cuentas ciudadanas. Los paneles están en `/panel/ciudadano`, `/panel/acopio` y `/panel/administrador`.
 
-## Acceso web y paneles
+1. Entra con la cuenta de acopio y registra una entrega para el correo de la cuenta ciudadana. Valídala desde el mismo centro.
+2. Entra con la cuenta ciudadana y consulta el saldo. Con la semilla inicial, 2 kg de PET otorgan 28 EcoPuntos y el beneficio de ejemplo cuesta 25.
+3. Canjea el beneficio y vuelve a iniciar sesión. El canje, el débito y el stock se guardan en MySQL en una misma transacción.
+4. Entra con la cuenta administradora para consultar entregas y reportes, o dar de alta personal de acopio con un centro activo.
 
-La pantalla `/iniciar-sesion` informa que el acceso está pendiente. Laravel protege los paneles con la sesión del servidor y una política de rol. En esta fase, solo las pruebas crean una identidad de sesión. El guard Eloquent de la plantilla queda disponible en la configuración y las rutas de EcoSuma usan únicamente el contrato `IdentidadEcoSuma`. El catálogo de materiales y centros sigue disponible para visitantes.
+La tasa por kilogramo se conserva en cada entrega y los puntos se redondean hacia abajo al validar. El saldo se calcula con los movimientos persistentes. Una clave de solicitud evita repetir la entrega o el canje al reenviar el mismo formulario. La sesión se regenera al autenticar, el cierre la invalida y las solicitudes de escritura conservan la protección CSRF. Si en el futuro se usa HTTPS, configura `SESSION_SECURE_COOKIE=true`; Laravel usa las opciones HTTP-only y SameSite Lax de manera predeterminada.
 
-El contrato de sesión contiene el ID canónico de Ktor, el nombre, el rol y el ID del centro cuando corresponde a ACOPIO. El middleware obtiene esos datos de la sesión y los pasa al controlador. Las políticas delimitan la actividad del ciudadano por titular, las operaciones de acopio por centro y las consultas generales y altas de personal por rol administrador.
+## Pruebas automatizadas
 
-Para habilitar el acceso real, Ktor debe verificar las credenciales contra usuarios de PostgreSQL activos mediante hashes de contraseñas, limitar los intentos de acceso y emitir una credencial de sesión verificable, de duración limitada y revocable. También debe proveer una operación de identidad que devuelva el ID canónico, el rol y la asignación de centro vigentes. Cada operación privada debe comprobar la credencial y autorizar titularidad, centro y rol en el servidor. La creación de cuentas ACOPIO debe quedar auditada.
+`php artisan test` valida la aplicación con SQLite en memoria. `npm run build` comprueba la compilación del frontend.
 
-Una vez disponible ese contrato, Laravel podrá validar la identidad con Ktor por HTTPS, regenerar el ID de sesión al autenticar y guardar la identidad y credencial de Ktor únicamente en el servidor. La sesión debe caducar con la credencial y cerrarse al revocarla o al recibir un rechazo de identidad. En producción se requiere HTTPS con `SESSION_SECURE_COOKIE=true`, cookie `HttpOnly`, `SameSite=Lax` y un almacén de sesiones del lado del servidor. El cierre local actual invalida la sesión y renueva su token CSRF. La revocación remota se incorporará junto con el contrato de Ktor.
+Para probar concurrencia y restricciones de MySQL, prepara otra instancia en loopback con la base `ecosuma_laravel_test` y la cuenta `ecosuma_test`, con permisos únicamente sobre esa base. Define en el proceso de PowerShell `ECOSUMA_TEST_MYSQL_PORT`, `ECOSUMA_TEST_MYSQL_DATADIR` con el directorio real de datos y `ECOSUMA_TEST_MYSQL_PASSWORD` desde tu almacén local de secretos. Después ejecuta:
+
+```powershell
+php artisan test tests/Integration
+```
+
+La suite verifica el puerto, el nombre de la base y el directorio antes de migrar. Genera sus propios datos ficticios y utiliza procesos PHP independientes para verificar bloqueos de InnoDB.
+
+## Integración futura con Ktor
+
+El adaptador Ktor y su configuración `KTOR_API_URL` siguen disponibles para una integración posterior. El catálogo activo usa `CatalogoLocal` y las operaciones se ejecutan en una sola base local. Las pruebas del adaptador HTTP siguen usando respuestas simuladas.
+
+## Demostración local de los módulos
+
+En el `.env` local agrega `ECOSUMA_DEMO=true` y conserva `APP_ENV=local`. Utiliza sesiones del lado del servidor, por ejemplo `SESSION_DRIVER=file`. Si está activa la caché de configuración, aplica el cambio con `php artisan config:clear`. Inicia Laravel con `php artisan serve --host=127.0.0.1` y abre [la demostración](http://127.0.0.1:8000/demo). El middleware devuelve 404 en producción aunque el indicador esté activo y exige tanto cliente como host de loopback en desarrollo.
+
+Elige un perfil en `/demo`. Desde `/demo/panel`, Ciudadano consulta reciclajes, EcoPuntos, beneficios y canjes propios. Acopio registra, valida o rechaza entregas del centro de demostración asignado. Administrador filtra consultas y reportes generales, y agrega personal ficticio con correos terminados en `.test`. Cambiar de perfil conserva los cambios de esa sesión y salir reinicia la demostración. Las identidades de demostración no conceden acceso a `/panel/*`.
+
+`DatosPanel` es el contrato del modo de demostración en sesión. Los catálogos públicos y las rutas autenticadas del modo funcional usan modelos Eloquent de la base local.
 
 ## Flujo de trabajo con Git
 

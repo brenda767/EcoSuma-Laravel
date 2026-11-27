@@ -12,6 +12,7 @@
 /node_modules
 /public/storage
 /storage/pail
+/storage/app/private/ecosuma-demo-access.txt
 /vendor
 Homestead.json
 Homestead.yaml
@@ -36,6 +37,11 @@ service-account*.json
 *.temp
 *.swp
 *.bak
+*.dump
+*.sql
+*.sqlite
+*.sqlite-*
+*.sqlite3
 /.cache/
 /.vite/
 /coverage/

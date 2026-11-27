@@ -14,14 +14,15 @@
             <nav class="eco-nav" aria-label="Navegación principal">
                 <a href="{{ route('materiales.index') }}" @if(($seccion ?? null) === 'materiales') aria-current="true" @endif>Materiales</a>
                 <a href="{{ route('centros.index') }}" @if(($seccion ?? null) === 'centros') aria-current="true" @endif>Centros de acopio</a>
-                @isset($identidad)
+                @auth
+                    <a href="{{ route('panel.'.strtolower(auth()->user()->rol->value)) }}">Mi panel</a>
                     <form method="post" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit">Cerrar sesión</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" @if(request()->routeIs('login', 'login.iniciar')) aria-current="page" @endif>Iniciar sesión</a>
-                @endisset
+                @endauth
             </nav>
         </div>
     </header>

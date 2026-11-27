@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Ktor\Catalogo;
+use App\Services\CatalogoPublico;
 use App\Services\Ktor\KtorException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 
 final class CatalogoController extends Controller
 {
-    public function __construct(private readonly Catalogo $catalogo) {}
+    public function __construct(private readonly CatalogoPublico $catalogo) {}
 
     public function materiales(): Response
     {
@@ -65,6 +67,15 @@ final class CatalogoController extends Controller
     {
         try {
             return response()->view("catalogo.{$vista}", $consultar() + compact('seccion'));
+        } catch (ModelNotFoundException) {
+            return response()->view('catalogo.error', [
+                'mensaje' => 'Este elemento ya no está disponible en el catálogo.', 'estado' => 404, 'seccion' => $seccion,
+            ], 404);
+        } catch (QueryException) {
+            return response()->view('catalogo.error', [
+                'mensaje' => 'El catálogo local no está disponible. Comprueba la configuración de MySQL.',
+                'estado' => 503, 'seccion' => $seccion,
+            ], 503);
         } catch (KtorException $error) {
             return response()->view('catalogo.error', [
                 'mensaje' => $error->getMessage(),

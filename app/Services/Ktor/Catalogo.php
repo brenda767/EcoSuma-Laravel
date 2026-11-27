@@ -2,10 +2,11 @@
 
 namespace App\Services\Ktor;
 
+use App\Services\CatalogoPublico;
 use stdClass;
 use TypeError;
 
-final readonly class Catalogo
+final readonly class Catalogo implements CatalogoPublico
 {
     public function __construct(private KtorClient $client) {}
 
