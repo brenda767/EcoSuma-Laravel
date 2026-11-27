@@ -33,6 +33,16 @@ El comando de copia de la plantilla se ejecuta en la primera instalación. Abre 
 
 La configuración de ejemplo apunta a MySQL en `127.0.0.1:3306` y usa `ecosuma` como nombre de base de datos. Las credenciales locales se guardan únicamente en `.env`. La página inicial y las pruebas de esta fase funcionan sin una base de datos MySQL creada.
 
+## Catálogo de Ktor
+
+En el archivo `.env`, asigna a `KTOR_API_URL` la URL base de la API de EcoSuma, sin el sufijo `/api`. Por ejemplo, para un Ktor que ya esté en ejecución en el puerto 8080 de tu equipo, usa `KTOR_API_URL=http://127.0.0.1:8080`. Para un entorno remoto, utiliza su URL HTTPS. Si la configuración está en caché, ejecuta `php artisan config:clear` para aplicar el cambio.
+
+Abre `/materiales` para consultar materiales y `/centros-acopio` para ver los centros o buscar por coordenadas. El catálogo utiliza las lecturas públicas de Ktor. Si falta la URL o Ktor no está disponible, la interfaz muestra un mensaje de estado. Las pruebas de catálogo simulan las respuestas de Ktor y se ejecutan con `php artisan test`.
+
+La API llama `puntosPorKg` a la tasa del material y no incluye la unidad de medida en la respuesta. La interfaz muestra la tasa sin asignarle una unidad.
+
+En Windows, el cliente de Ktor utiliza el almacén de certificados del sistema cuando la extensión cURL lo admite. Las solicitudes HTTPS mantienen la verificación TLS.
+
 ## Flujo de trabajo con Git
 
 - `main` contiene la versión estable.

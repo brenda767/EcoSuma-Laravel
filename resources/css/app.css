@@ -9,3 +9,77 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+.eco-body {
+    background: #f5f7f0;
+    color: #18362a;
+    font-family: var(--font-sans);
+    min-height: 100vh;
+}
+
+.eco-shell { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.eco-header { background: #fff; border-bottom: 1px solid #dce5d9; }
+.eco-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-block: 1rem; }
+.eco-brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.45rem; font-weight: 780; letter-spacing: -.05em; }
+.eco-mark { display: inline-grid; place-items: center; width: 2.2rem; aspect-ratio: 1; background: #174a36; border-radius: .65rem; }
+.eco-mark::after { content: ''; width: .84rem; height: 1.15rem; background: #d6ef9c; border-radius: 85% 0 85% 0; transform: rotate(20deg); }
+.eco-nav { display: flex; flex-wrap: wrap; gap: .3rem; }
+.eco-nav a { padding: .55rem .8rem; border-radius: .45rem; font-size: .9rem; font-weight: 650; }
+.eco-nav a:hover, .eco-nav a[aria-current] { background: #ebf3df; color: #174a36; }
+.eco-main { padding-block: clamp(1.25rem, 4vw, 3rem) 4rem; }
+.eco-hero {
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    background: #123e2d;
+    color: #fff;
+    padding: clamp(1.6rem, 6vw, 4rem);
+    border-radius: 1.2rem;
+    margin-bottom: 1.75rem;
+}
+.eco-hero::after {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    right: -4rem;
+    bottom: -10rem;
+    width: 26rem;
+    aspect-ratio: 1;
+    border-radius: 85% 0 85% 0;
+    transform: rotate(-16deg);
+    background: repeating-linear-gradient(145deg, #ffffff0b 0 1px, transparent 1px 17px), #276045;
+}
+.eco-hero h1 { max-width: 16ch; font-size: clamp(2rem, 5.5vw, 4rem); line-height: 1.02; font-weight: 780; letter-spacing: -.06em; overflow-wrap: anywhere; }
+.eco-hero p { max-width: 43ch; margin-top: .9rem; color: #e4f2df; line-height: 1.6; }
+.eco-section-head { display: flex; gap: .6rem 1rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-bottom: .9rem; }
+.eco-section-head h2, .eco-search h2 { font-size: 1.3rem; font-weight: 740; letter-spacing: -.025em; }
+.eco-section-head span, .eco-search p { color: #475d51; font-size: .9rem; }
+.eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 1rem; }
+.eco-card, .eco-details > div, .eco-search, .eco-notice { background: #fff; border: 1px solid #dce5d9; border-radius: .85rem; padding: 1.2rem; }
+.eco-card { display: flex; flex-direction: column; align-items: flex-start; gap: .48rem; overflow-wrap: anywhere; }
+.eco-card-symbol { display: grid; place-items: center; width: 2.35rem; aspect-ratio: 1; background: #ebf3df; color: #154634; border-radius: .6rem; font-size: 1.25rem; }
+.eco-card h3 { font-size: 1.18rem; font-weight: 740; }
+.eco-card p { color: #475d51; }
+.eco-puntos { color: #20533c; font-size: .9rem; margin-block: .15rem; }
+.eco-card-link, .eco-back, .eco-text-link { color: #20533c; font-weight: 710; text-decoration: underline; text-underline-offset: .2em; }
+.eco-card-link { margin-top: auto; padding-top: .5rem; }
+.eco-back { display: inline-block; margin-bottom: 1rem; }
+.eco-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.eco-details dt { font-size: .9rem; color: #475d51; }
+.eco-details dd { margin-top: .25rem; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+.eco-search { margin-bottom: 1.75rem; }
+.eco-form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; margin-top: .9rem; }
+.eco-form label { display: grid; gap: .3rem; flex: 1 1 9rem; font-size: .9rem; font-weight: 650; }
+.eco-form input { width: 100%; min-height: 2.7rem; border: 1px solid #a3b5a9; border-radius: .45rem; padding: .55rem .7rem; }
+.eco-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.7rem; padding: .55rem 1rem; border-radius: .45rem; background: #174a36; color: #fff; font-weight: 680; cursor: pointer; }
+.eco-button:hover { background: #0e3526; }
+.eco-validation { color: #973018; margin-top: .75rem; }
+.eco-notice { grid-column: 1 / -1; color: #475d51; }
+.eco-skip { position: absolute; z-index: 2; top: .5rem; left: .5rem; padding: .65rem; color: #fff; background: #174a36; transform: translateY(-200%); }
+.eco-skip:focus { transform: none; }
+.eco-body :focus-visible { outline: 2px solid #356747; outline-offset: 3px; }
+
+@media (max-width: 36rem) {
+    .eco-hero::after { right: -13rem; opacity: .45; }
+    .eco-form .eco-button { flex: 1 1 100%; }
+}
