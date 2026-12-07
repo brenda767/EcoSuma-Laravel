@@ -18,13 +18,21 @@ use Illuminate\Validation\ValidationException;
 
 final class RecuperacionController extends Controller
 {
-    public function solicitar()
+    public function solicitar(Request $request, RecuperacionKtorController $ktor)
     {
+        if (config('services.ktor.operacion')) {
+            return $ktor->mostrar($request);
+        }
+
         return response()->view('acceso.recuperar', ['token' => null], 200, ['Cache-Control' => 'private, no-store']);
     }
 
-    public function enviar(Request $request, CorreoDeCuenta $correo)
+    public function enviar(Request $request, CorreoDeCuenta $correo, RecuperacionKtorController $ktor)
     {
+        if (config('services.ktor.operacion')) {
+            return $ktor->enviar($request);
+        }
+
         $traza = new TrazaCorreoCuenta('recuperacion');
         $traza->registrar('solicitud_recibida');
         $datos = $request->validate(['email' => ['required', 'email', 'max:254']]);
@@ -67,6 +75,8 @@ final class RecuperacionController extends Controller
 
     public function formulario(Request $request, #[\SensitiveParameter] string $token)
     {
+        abort_if(config('services.ktor.operacion'), 404);
+
         $headers = ['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer'];
         $email = $request->query('email');
         $broker = Password::broker();
@@ -85,6 +95,8 @@ final class RecuperacionController extends Controller
 
     public function actualizar(Request $request, CorreoDeCuenta $correo)
     {
+        abort_if(config('services.ktor.operacion'), 404);
+
         $datos = $request->validate([
             'token' => ['required', 'string', 'max:255'], 'email' => ['required', 'email', 'max:254'],
             'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],

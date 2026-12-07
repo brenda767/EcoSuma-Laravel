@@ -23,9 +23,7 @@
                         <input id="contrasena" name="password" type="password" autocomplete="current-password" required>
                         <button type="button" class="eco-button-secondary" data-visibilidad-clave aria-controls="contrasena" aria-pressed="false" hidden>Mostrar</button>
                     </div>
-                    @unless(config('services.ktor.operacion'))
-                        <a class="eco-text-link" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
-                    @endunless
+                    <a class="eco-text-link" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
                     <button class="eco-button" type="submit">Iniciar sesión</button>
                 </fieldset>
             </form>

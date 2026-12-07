@@ -7,6 +7,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GestionEcoSumaController;
 use App\Http\Controllers\ProgramaEcoSumaController;
 use App\Http\Controllers\RecuperacionController;
+use App\Http\Controllers\RecuperacionKtorController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\OperacionKtorController;
@@ -54,6 +55,10 @@ Route::prefix('operacion')->name('ktor.')->group(function (): void {
 
 Route::get('/recuperar-contrasena', [RecuperacionController::class, 'solicitar'])->name('password.request');
 Route::post('/recuperar-contrasena', [RecuperacionController::class, 'enviar'])->middleware('throttle:5,1,solicitar-recuperacion')->name('password.email');
+Route::post('/recuperar-contrasena/verificar', [RecuperacionKtorController::class, 'verificar'])
+    ->middleware('throttle:10,15,verificar-recuperacion-ktor')->name('password.ktor.verify');
+Route::post('/recuperar-contrasena/restablecer', [RecuperacionKtorController::class, 'restablecer'])
+    ->middleware('throttle:5,15,restablecer-recuperacion-ktor')->name('password.ktor.update');
 Route::get('/restablecer-contrasena/{token}', [RecuperacionController::class, 'formulario'])->name('password.reset');
 Route::post('/restablecer-contrasena', [RecuperacionController::class, 'actualizar'])->middleware('throttle:5,1,restablecer-clave')->name('password.update');
 Route::middleware('auth')->group(function (): void {

@@ -30,6 +30,8 @@ final class GoogleAuthController extends Controller
 
     public function redirigir(Request $request): RedirectResponse
     {
+        abort_if(config('services.ktor.operacion'), 404);
+
         if ($request->user()) {
             return redirect()->route('configuracion.editar', 'seguridad');
         }
@@ -70,6 +72,8 @@ final class GoogleAuthController extends Controller
 
     public function callback(Request $request): RedirectResponse
     {
+        abort_if(config('services.ktor.operacion'), 404);
+
         $flujo = $request->session()->get(self::FLUJO);
         $vincular = is_array($flujo) && $flujo['usuario'] !== null;
         $estado = $request->query('state');

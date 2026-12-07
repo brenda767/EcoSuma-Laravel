@@ -22,12 +22,12 @@ final class KtorClient
         return $this->decode($response, $collection);
     }
 
-    public function login(array $credentials): array
+    public function login(#[\SensitiveParameter] array $credentials): array
     {
         return $this->web('POST', '/api/auth/web/login', body: $credentials);
     }
 
-    public function web(string $method, string $path, ?string $token = null, array|string|null $body = null,
+    public function web(string $method, string $path, ?string $token = null, #[\SensitiveParameter] array|string|null $body = null,
         array $query = [], bool $collection = false, int|array $expected = 200): array
     {
         $request = $this->client(https: true);
