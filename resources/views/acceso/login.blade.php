@@ -23,18 +23,20 @@
                         <input id="contrasena" name="password" type="password" autocomplete="current-password" required>
                         <button type="button" class="eco-button-secondary" data-visibilidad-clave aria-controls="contrasena" aria-pressed="false" hidden>Mostrar</button>
                     </div>
-                    <a class="eco-text-link" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+                    @unless(config('services.ktor.operacion'))
+                        <a class="eco-text-link" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+                    @endunless
                     <button class="eco-button" type="submit">Iniciar sesión</button>
                 </fieldset>
             </form>
             <a class="eco-text-link" href="{{ route('inicio') }}">Volver al sitio público</a>
-            @if(\App\Http\Controllers\GoogleAuthController::disponible())
+            @if(! config('services.ktor.operacion') && \App\Http\Controllers\GoogleAuthController::disponible())
                 <div class="eco-acceso-separador"><span>o</span></div>
                 <a class="eco-google-boton" href="{{ route('google.redirect') }}">
                     <img src="{{ asset('imagenes/google-g.svg') }}" width="18" height="18" alt="">
                     <span>Continuar con Google</span>
                 </a>
-            @elseif(app()->environment('local'))
+            @elseif(! config('services.ktor.operacion') && app()->environment('local'))
                 <p>Google aún no está configurado en este entorno.</p>
             @endif
         </section>

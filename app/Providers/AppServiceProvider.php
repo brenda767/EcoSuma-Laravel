@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\CatalogoLocal;
 use App\Services\CatalogoPublico;
+use App\Services\Ktor\Catalogo;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 
@@ -14,7 +15,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(CatalogoPublico::class, CatalogoLocal::class);
+        $this->app->bind(CatalogoPublico::class, fn ($app) => $app->make(
+            $app->isProduction() ? Catalogo::class : CatalogoLocal::class,
+        ));
     }
 
     /**

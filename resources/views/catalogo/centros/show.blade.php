@@ -27,7 +27,7 @@
             <h2 id="materiales-aceptados" class="eco-demo-heading">Materiales aceptados</h2>
             <ul class="eco-grid">
                 @forelse($aceptados as $material)
-                    <li class="eco-card"><a class="eco-text-link" href="{{ route('materiales.show', $material->id) }}">{{ $material->nombre }}</a><p>Recepción por {{ $material->unidad === 'pieza' ? 'pieza' : 'kilogramo' }}</p></li>
+                    <li class="eco-card"><a class="eco-text-link" href="{{ route('materiales.show', $material->id) }}">{{ $material->nombre }}</a>@if(in_array($material->unidad, ['pieza', 'kg'], true))<p>Recepción por {{ $material->unidad === 'pieza' ? 'pieza' : 'kilogramo' }}</p>@endif</li>
                 @empty
                     <li class="eco-notice">Este centro aún no tiene materiales habilitados.</li>
                 @endforelse

@@ -59,18 +59,32 @@ final class PdfEcoSuma
         }
         $filas = $filas->map(fn ($fila) => array_map(fn ($campo) => (is_string($campo) ? data_get($fila, $campo) : $campo($fila))
             ?? ($campo === 'colonia' ? 'Sin colonia registrada' : '—'), $columnas));
+        $html = view('paneles.pdf', ['encabezados' => array_keys($columnas), 'perfil' => auth()->user()?->rol->value]
+            + compact('titulo', 'filas', 'filtros', 'totales', 'serie', 'seccion', 'tendencia', 'rangoDatos', 'detalleMateriales', 'centro'))->render();
+
+        return $this->renderizar($html, $seccion, $filas->count(), count($columnas));
+    }
+
+    public function reporteKtor(string $titulo, array $filas, array $columnas, array $filtros): \Illuminate\Http\Response
+    {
+        $html = view('paneles.ktor-pdf', compact('titulo', 'filas', 'columnas', 'filtros'))->render();
+
+        return $this->renderizar($html, 'reciclaje-ktor', count($filas), count($columnas));
+    }
+
+    private function renderizar(string $html, string $seccion, int $cantidad, int $columnas): \Illuminate\Http\Response
+    {
         $opciones = new Options(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
         $pdf = new Dompdf($opciones);
-        $pdf->loadHtml(view('paneles.pdf', ['encabezados' => array_keys($columnas), 'perfil' => auth()->user()?->rol->value]
-            + compact('titulo', 'filas', 'filtros', 'totales', 'serie', 'seccion', 'tendencia', 'rangoDatos', 'detalleMateriales', 'centro'))->render(), 'UTF-8');
-        $pdf->setPaper('letter', count($columnas) >= 6 ? 'landscape' : 'portrait');
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('letter', $columnas >= 6 ? 'landscape' : 'portrait');
         $limite = ini_get('memory_limit');
         $bytes = ini_parse_quantity($limite);
-        if ($filas->count() > 150 && $bytes > 0 && $bytes < 384 * 1024 * 1024) {
+        if ($cantidad > 150 && $bytes > 0 && $bytes < 384 * 1024 * 1024) {
             ini_set('memory_limit', '384M');
         }
         $limiteSegundos = (int) ini_get('max_execution_time');
-        if ($filas->count() > 150 && $limiteSegundos > 0 && $limiteSegundos < 90) {
+        if ($cantidad > 150 && $limiteSegundos > 0 && $limiteSegundos < 90) {
             set_time_limit(90);
         }
         $pdf->render();

@@ -8,7 +8,10 @@ return [
     ],
 
     'ktor' => [
-        'url' => env('KTOR_API_URL'),
+        'operacion' => (bool) env('KTOR_WEB_OPERATIONS', env('APP_ENV', 'production') === 'production'),
+        'url' => env('KTOR_API_URL', env('APP_ENV', 'production') === 'production'
+            ? 'https://myapplication1-production-42f8.up.railway.app'
+            : null),
     ],
 
     /*

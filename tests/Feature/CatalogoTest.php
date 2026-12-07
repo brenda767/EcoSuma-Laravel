@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Services\CatalogoPublico;
-use App\Services\Ktor\Catalogo;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -17,7 +15,7 @@ class CatalogoTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->app->bind(CatalogoPublico::class, Catalogo::class);
+        $this->app['env'] = 'production';
         config(['services.ktor.url' => self::BASE]);
         Http::preventStrayRequests();
     }
@@ -28,11 +26,14 @@ class CatalogoTest extends TestCase
         Http::fake([
             self::BASE.'/api/materiales' => Http::response([$material]),
             self::BASE.'/api/materiales/7' => Http::response($material),
+            self::BASE.'/api/materiales/7/centros-acopio' => Http::response([[
+                'id' => 3, 'nombre' => 'Centro Universitario', 'direccion' => 'Av. Universidad 10', 'horario' => '', 'telefono' => '',
+            ]]),
         ]);
 
         $this->get('/materiales')->assertOk()->assertSee('Cartón')->assertSee('Tasa de EcoPuntos');
-        $this->get('/materiales/7')->assertOk()->assertSee('Cartón')->assertSee('Disponible');
-        Http::assertSentCount(2);
+        $this->get('/materiales/7')->assertOk()->assertSee('Cartón')->assertSee('Disponible')->assertSee('Centro Universitario');
+        Http::assertSentCount(3);
         Http::assertSent(fn (Request $request) => $request->method() === 'GET'
             && $request->url() === self::BASE.'/api/materiales/7'
             && ! $request->hasHeader('Authorization'));
@@ -44,12 +45,16 @@ class CatalogoTest extends TestCase
         Http::fake([
             self::BASE.'/api/centros-acopio' => Http::response([$centro]),
             self::BASE.'/api/centros-acopio/3' => Http::response($centro),
+            self::BASE.'/api/centros-acopio/3/materiales' => Http::response([[
+                'idMaterial' => 7, 'nombre' => 'Cartón', 'puntosPorUnidad' => 12.5, 'activo' => true, 'materialActivo' => true,
+            ]]),
         ]);
 
         $this->get('/centros-acopio')->assertOk()->assertSee('Centro Universitario');
         $this->get('/centros-acopio/3')->assertOk()->assertSee('9:00 a 15:00')
-            ->assertSee('Sin información')->assertDontSee('Coordenadas');
-        Http::assertSentCount(2);
+            ->assertSee('Sin información')->assertDontSee('Coordenadas')
+            ->assertSee('Cartón')->assertDontSee('Recepción por kilogramo');
+        Http::assertSentCount(3);
     }
 
     public function test_envia_coordenadas_y_muestra_la_distancia_devuelta(): void
@@ -116,6 +121,15 @@ class CatalogoTest extends TestCase
         Http::fake([self::BASE.'/api/materiales' => Http::failedConnection()]);
 
         $this->get('/materiales')->assertServiceUnavailable()->assertSee('no respondió a tiempo');
+    }
+
+    public function test_produccion_exige_https_sin_enviar_una_peticion(): void
+    {
+        config(['services.ktor.url' => 'http://ktor.example.test']);
+        Http::fake();
+
+        $this->get('/materiales')->assertServiceUnavailable();
+        Http::assertNothingSent();
     }
 
     public function test_sin_url_muestra_un_estado_sin_hacer_una_peticion(): void

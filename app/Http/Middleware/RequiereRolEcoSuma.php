@@ -12,6 +12,10 @@ final readonly class RequiereRolEcoSuma
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        if (config('services.ktor.operacion')) {
+            return redirect()->route('login')->header('Cache-Control', 'private, no-store');
+        }
+
         $identidad = $request->user();
 
         if (! $identidad instanceof User) {

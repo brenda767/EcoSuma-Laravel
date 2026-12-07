@@ -226,9 +226,15 @@ Al registrar o editar un centro, la persona autorizada puede seleccionar un punt
 
 **EcoPersonajes.** Los doce animales tienen ajustes para cabeza, rostro, torso, espalda y agarre. El editor conserva las configuraciones existentes, aplica los conjuntos al seleccionarlos y permite previsualizar animaciones sin cambiar las preferencias guardadas. Las acciones de regar y reciclar requieren su objeto. La reducción de movimiento del sistema o del perfil detiene las animaciones.
 
-## Integración futura con Ktor
+## Integración con Ktor
 
-El adaptador Ktor y su configuración `KTOR_API_URL` siguen disponibles para una integración posterior. El catálogo activo usa `CatalogoLocal` y las operaciones se ejecutan en una sola base local. Las pruebas del adaptador HTTP siguen usando respuestas simuladas.
+Con el entorno de producción, Laravel usa Ktor para el catálogo público y el acceso del personal en el panel operativo. La URL HTTPS de producción tiene un valor predeterminado en config/services.php. Los flujos operativos usan las cuentas e identificadores de PostgreSQL que entrega Ktor. En desarrollo se conserva el modo local de Laravel.
+
+En el panel de administración, crea un borrador de campaña o taller, revisa sus fechas y pulsa Publicar. Para inscripciones de talleres usa un enlace HTTPS de Google Forms. Los beneficios pueden crearse con un costo positivo y stock inicial. Las estadísticas de reciclaje por colonia permiten descargar el mismo informe como PDF.
+
+En el panel de acopio, busca al ciudadano por su ID de Ktor o por nombre. El formulario de entregas muestra los materiales activos del centro autenticado. Tras registrar y confirmar una entrega, el historial y el saldo del ciudadano se consultan en la aplicación móvil.
+
+Las pruebas Laravel simulan las respuestas autenticadas de Ktor. La comprobación de extremo a extremo requiere cuentas autorizadas de ambos roles, un ciudadano de prueba y materiales habilitados en el centro de acopio.
 
 ## Flujo de trabajo con Git
 

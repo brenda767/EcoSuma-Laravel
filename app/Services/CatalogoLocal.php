@@ -29,6 +29,11 @@ final class CatalogoLocal implements CatalogoPublico
         return $this->materialDto(Material::query()->where('activo', true)->findOrFail($id));
     }
 
+    public function centrosReceptores(MaterialDto $material): array
+    {
+        return $this->centrosPorMaterial([$material])[$material->id] ?? [];
+    }
+
     public function centrosPorMaterial(array $materiales): array
     {
         $ids = array_map(fn (MaterialDto $material) => $material->id, $materiales);

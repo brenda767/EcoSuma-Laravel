@@ -32,6 +32,27 @@ final readonly class Catalogo implements CatalogoPublico
         return $this->convertir($this->client->get("/api/centros-acopio/{$id}"), CentroAcopio::fromArray(...));
     }
 
+    public function centrosReceptores(Material $material): array
+    {
+        return array_map(
+            static fn (CentroAcopio $centro): array => ['id' => $centro->id, 'nombre' => $centro->nombre],
+            $this->lista("/api/materiales/{$material->id}/centros-acopio", CentroAcopio::fromArray(...)),
+        );
+    }
+
+    public function aceptados(string $centro): array
+    {
+        return $this->lista("/api/centros-acopio/{$centro}/materiales", static function (array $fila): object {
+            $id = $fila['idMaterial'] ?? null;
+            $nombre = $fila['nombre'] ?? null;
+            if (! is_int($id) || $id <= 0 || ! is_string($nombre) || trim($nombre) === '') {
+                throw new KtorException(502, 'La API de EcoSuma devolvió una respuesta inesperada.');
+            }
+
+            return (object) ['id' => $id, 'nombre' => $nombre, 'unidad' => null];
+        });
+    }
+
     /** @return list<CentroCercano> */
     public function cercanos(float $latitud, float $longitud): array
     {

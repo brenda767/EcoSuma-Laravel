@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\AdministracionKtorController;
 use App\Http\Controllers\CiudadanosController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GestionEcoSumaController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\ProgramaEcoSumaController;
 use App\Http\Controllers\RecuperacionController;
 use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\OperacionKtorController;
 use App\Http\Controllers\PerfilEcoSumaController;
 use App\Http\Controllers\ConfiguracionEcoSumaController;
 use App\Http\Controllers\SesionController;
@@ -29,6 +31,27 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 Route::get('/iniciar-sesion', [SesionController::class, 'mostrar'])->name('login');
 Route::post('/iniciar-sesion', [SesionController::class, 'iniciar'])->middleware('throttle:8,1')->name('login.iniciar');
 Route::post('/cerrar-sesion', [SesionController::class, 'cerrar'])->name('logout');
+Route::prefix('operacion')->name('ktor.')->group(function (): void {
+    Route::get('/reciclaje/pdf', [OperacionKtorController::class, 'reporte'])->name('reciclaje.pdf');
+    Route::get('/{seccion?}', [OperacionKtorController::class, 'panel'])->name('panel');
+    Route::post('/entregas', [OperacionKtorController::class, 'registrarEntrega'])->name('entregas.registrar');
+    Route::put('/entregas/{id}/{accion}', [OperacionKtorController::class, 'resolverEntrega'])
+        ->whereNumber('id')->whereIn('accion', ['confirmar', 'rechazar'])->name('entregas.resolver');
+    Route::post('/ciudadanos', [OperacionKtorController::class, 'registrarCiudadano'])->name('ciudadanos.registrar');
+    Route::post('/centros', [OperacionKtorController::class, 'crearCentro'])->name('centros.crear');
+    Route::put('/mi-centro', [OperacionKtorController::class, 'editarMiCentro'])->name('centro.editar');
+    Route::post('/materiales', [OperacionKtorController::class, 'agregarMaterial'])->name('materiales.agregar');
+    Route::put('/materiales/{id}', [OperacionKtorController::class, 'cambiarMaterial'])->whereNumber('id')->name('materiales.cambiar');
+    Route::post('/beneficios', [AdministracionKtorController::class, 'crearBeneficio'])->name('beneficios.crear');
+    Route::put('/canjes/{id}/{accion}', [AdministracionKtorController::class, 'resolverCanje'])
+        ->whereNumber('id')->whereIn('accion', ['confirmar', 'cancelar'])->name('canjes.resolver');
+    Route::post('/programas/{tipo}', [AdministracionKtorController::class, 'crearPrograma'])
+        ->whereIn('tipo', ['talleres', 'campanas'])->name('programas.crear');
+    Route::put('/programas/{tipo}/{id}/{accion}', [AdministracionKtorController::class, 'actualizarPrograma'])
+        ->whereNumber('id')->whereIn('tipo', ['talleres', 'campanas'])->whereIn('accion', ['publicar', 'cancelar'])
+        ->name('programas.actualizar');
+});
+
 Route::get('/recuperar-contrasena', [RecuperacionController::class, 'solicitar'])->name('password.request');
 Route::post('/recuperar-contrasena', [RecuperacionController::class, 'enviar'])->middleware('throttle:5,1,solicitar-recuperacion')->name('password.email');
 Route::get('/restablecer-contrasena/{token}', [RecuperacionController::class, 'formulario'])->name('password.reset');

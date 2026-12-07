@@ -8,6 +8,7 @@ use App\Models\Taller;
 use App\Services\CatalogoPublico;
 use App\Services\CatalogoLocal;
 use App\Services\Ktor\KtorException;
+use App\Services\Ktor\SesionWeb;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,11 @@ final class CatalogoController extends Controller
 
     public function inicio(Request $request): Response|RedirectResponse
     {
-        $usuario = $request->user();
+        $operacionKtor = config('services.ktor.operacion');
+        if ($operacionKtor && SesionWeb::actual($request) !== null) {
+            return redirect()->route('ktor.panel')->header('Cache-Control', 'private, no-store');
+        }
+        $usuario = $operacionKtor ? null : $request->user();
         if ($usuario?->activo && ! $usuario->password_pending) {
             if ($usuario->rol === RolEcoSuma::Administrador) {
                 return redirect()->route('panel.administrador')->header('Cache-Control', 'private, no-store');
@@ -36,7 +41,7 @@ final class CatalogoController extends Controller
             }
         }
 
-        return $this->mostrar('inicio', function (): array {
+        return $this->mostrar('inicio', function () use ($operacionKtor): array {
             $centros = $this->catalogo->centros();
 
             $materiales = $this->catalogo instanceof CatalogoLocal
@@ -45,10 +50,12 @@ final class CatalogoController extends Controller
             return $this->fichasMateriales($materiales) + [
                 'centros' => array_slice($centros, 0, 3),
                 'puntosPortada' => $this->puntosCentros($centros),
+                'soloMovil' => $operacionKtor,
+            ] + ($operacionKtor ? [] : [
                 'programasSinteticos' => $this->programasSinteticos(),
                 'talleres' => Taller::query()->publico()->orderBy('fecha')->limit(3)->get(),
                 'campanas' => Campana::query()->vigente()->with(['materiales','centros'])->orderByDesc('desde')->limit(3)->get(),
-            ];
+            ]);
         }, 'inicio');
     }
 
@@ -86,6 +93,9 @@ final class CatalogoController extends Controller
     public function programas(Request $request, string $tipo): Response
     {
         abort_unless(in_array($tipo, ['talleres', 'campanas'], true), 404);
+        if (config('services.ktor.operacion')) {
+            return response()->view('catalogo.programas', ['tipo' => $tipo, 'seccion' => $tipo, 'soloMovil' => true]);
+        }
 
         $filtros = $request->validate(['por_pagina' => ['nullable', 'integer', 'in:25,50,100']]);
 
@@ -112,7 +122,10 @@ final class CatalogoController extends Controller
         return $this->mostrar('materiales.show', function () use ($id): array {
             $material = $this->catalogo->material($id);
 
-            return ['material' => $material] + $this->fichasMateriales([$material]);
+            return [
+                'material' => $material,
+                'centrosPorMaterial' => [$material->id => $this->catalogo->centrosReceptores($material)],
+            ];
         }, 'materiales');
     }
 
@@ -154,7 +167,7 @@ final class CatalogoController extends Controller
     {
         return $this->mostrar('centros.show', fn () => [
             'centro' => $this->catalogo->centro($id),
-            'aceptados' => $this->catalogo instanceof CatalogoLocal ? $this->catalogo->aceptados($id) : null,
+            'aceptados' => $this->catalogo->aceptados($id),
         ], 'centros');
     }
 
@@ -168,7 +181,7 @@ final class CatalogoController extends Controller
             ], 404);
         } catch (QueryException) {
             return response()->view('catalogo.error', [
-                'mensaje' => 'El catálogo local no está disponible. Comprueba la configuración de MySQL.',
+                'mensaje' => 'Esta sección no está disponible por el momento. Intenta de nuevo.',
                 'estado' => 503, 'seccion' => $seccion,
             ], 503);
         } catch (KtorException $error) {

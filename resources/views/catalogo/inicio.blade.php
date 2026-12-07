@@ -77,12 +77,14 @@
     <section class="eco-card eco-puntos-info">@include('catalogo.ilustracion',['figura'=>'recompensa'])<h2>Así funcionan los EcoPuntos</h2>
         <p>El centro acredita los puntos tras validar una entrega. La cantidad depende del material y su unidad.</p>
     </section>
+    @unless($soloMovil ?? false)
     @foreach(['talleres' => ['Talleres ambientales', $talleres], 'campanas' => ['Campañas vigentes', $campanas]] as $tipo => [$etiqueta, $programas])
         <section class="eco-public-section">
             <div class="eco-section-head"><h2>{{ $etiqueta }}</h2><a class="eco-text-link" href="{{ route('actividades', $tipo) }}">Ver todas las actividades</a></div>
             @include('catalogo.tarjetas-programas')
         </section>
     @endforeach
+    @endunless
     @include('catalogo.composta')
     <section class="eco-public-section">
         <h2>El impacto de separar los residuos</h2>

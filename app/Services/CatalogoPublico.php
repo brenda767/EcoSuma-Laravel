@@ -14,6 +14,8 @@ interface CatalogoPublico
     public function centros(): array;
 
     public function centro(string $id): CentroAcopio;
+    public function centrosReceptores(Material $material): array;
+    public function aceptados(string $centro): array;
 
     public function cercanos(float $latitud, float $longitud): array;
 }
