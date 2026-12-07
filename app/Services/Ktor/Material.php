@@ -12,6 +12,11 @@ final readonly class Material
         public string $categoria,
         public int $puntosPorKg,
         public bool $activo,
+        public ?string $unidad = null,
+        public ?int $puntosPorPieza = null,
+        public bool $puntosPendientes = false,
+        public ?string $descripcion = null,
+        public ?string $imagen = null,
     ) {}
 
     public static function fromArray(array $data): self

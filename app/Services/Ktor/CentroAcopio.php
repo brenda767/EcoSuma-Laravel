@@ -15,6 +15,8 @@ final readonly class CentroAcopio
         public string $horario,
         public string $telefono,
         public bool $activo,
+        public ?string $colonia = null,
+        public ?string $codigo = null,
     ) {}
 
     public static function fromArray(array $data): self

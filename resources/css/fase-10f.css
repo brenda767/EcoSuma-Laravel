@@ -1,0 +1,72 @@
+.eco-panel-header { margin-block-end: 1rem; }
+.eco-panel-header h1 { font-size: clamp(1.65rem, 3vw, 2.45rem); }
+.eco-gestion-campo { min-width: 0; }
+.eco-card :is(input, select, textarea):focus-visible,
+.eco-entrega-acciones button:focus-visible,
+.eco-canje button:focus-visible {
+    outline: 2px solid var(--eco-acento-visible, #297a54);
+    outline-offset: 3px;
+}
+.eco-pendientes-lista { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.eco-pendiente { width: 100%; grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+.eco-pendiente header h3 { margin: 0; }
+.eco-pendiente .eco-centro-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .9rem; }
+.eco-revisar-entrega { width: 100%; }
+.eco-entrega-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.eco-entrega-acciones > :is(p, label) { flex-basis: 100%; }
+.eco-entrega-acciones button { min-height: 42px; text-decoration: none; }
+.eco-entrega-acciones .eco-aceptar-entrega {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    background: #174a36;
+    color: #fff;
+    border: 1px solid #174a36;
+    font-weight: 600;
+}
+.eco-entrega-acciones .eco-aceptar-entrega:hover { background: #235b46; }
+.eco-entrega-acciones .eco-aceptar-entrega:active { background: #103425; }
+.eco-entrega-acciones .eco-aceptar-entrega:disabled { background: #4c6358; color: #fff; cursor: not-allowed; }
+.eco-entrega-acciones button.eco-boton-rechazo[value="Rechazado"] { color: #fff; background: #87351f; }
+.eco-centro-pestanas { margin-block-end: 1rem; }
+.eco-centro-pestanas [aria-current="page"] { background: var(--eco-secundaria, #ebf3df); border-color: var(--eco-acento-visible, #297a54); font-weight: 700; }
+.eco-centros-cuadricula, .eco-canje-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.eco-centro-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+.eco-centro-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.eco-centro-cabecera > :is(img, svg) { width: min(6rem, 25%); }
+.eco-centro-cabecera > .eco-button { margin-inline-start: auto; }
+.eco-centro-cabecera :is(h3, p) { margin: 0; }
+.eco-centro-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem 1rem; width: 100%; margin: 0; }
+.eco-centro-ficha .eco-centro-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.eco-centro-datos dt { font-weight: 700; }
+.eco-centro-datos dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
+.eco-centro-etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .35rem 0 0; }
+.eco-centro-etiquetas li { padding: .22rem .6rem; border-radius: .8rem; background: var(--eco-secundaria, #ebf3df); }
+.eco-centro-ficha .eco-mapas { margin: 0; }
+.eco-canje { width: 100%; }
+.eco-canje form { display: grid; width: 100%; gap: .75rem; }
+.eco-canje :is(input, select) { width: 100%; margin-block: .25rem; }
+.eco-canje :is(button, input, select) { min-height: 42px; }
+.eco-canje form > button { justify-self: start; }
+.eco-canje button:disabled { cursor: not-allowed; opacity: .72; }
+.eco-canje [data-canje-resultados] { list-style: none; padding: 0; margin: .3rem 0; max-height: 14rem; overflow: auto; }
+.eco-canje [data-canje-resultados] button { width: 100%; text-align: start; padding: .45rem; background: var(--eco-secundaria, #ebf3df); color: var(--eco-texto, #18362a); }
+.eco-canje-beneficio { display: flex; gap: .6rem; padding: .65rem; }
+.eco-canje-beneficio img { width: 4rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
+.eco-canje-resumen { padding: .7rem; border: 1px solid var(--eco-borde, #dce5d9); border-radius: .6rem; }
+.eco-canje [hidden] { display: none; }
+@media (max-width: 768px) {
+    .eco-centro-ficha .eco-centro-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .eco-tabla-canjes table, .eco-tabla-canjes tbody { display: block; }
+    .eco-tabla-canjes thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .eco-tabla-canjes tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--eco-borde,#dce5d9); padding: .35rem; }
+    .eco-tabla-canjes td { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+    .eco-tabla-canjes td::before { content: attr(data-etiqueta); display: block; font-weight: 700; }
+}

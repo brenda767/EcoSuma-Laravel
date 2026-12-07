@@ -1,0 +1,106 @@
+.eco-personaje [data-anclaje=cabeza] { transform-origin: 60px 39px; transform: var(--sombrero, none); }
+.eco-personaje [data-anclaje=rostro] { transform-origin: 60px 54px; transform: var(--gafas, none); }
+.eco-personaje [data-anclaje=ropa] { transform-origin: 60px 88px; transform: var(--traje, none); }
+.eco-personaje [data-anclaje=espalda] { transform-origin: 60px 84px; transform: var(--espalda, none); }
+.eco-personaje [data-anclaje=brazos] { transform-origin: 60px 91px; transform: var(--traje, none); }
+.eco-personaje [data-anclaje=mano-izquierda] { transform-origin: 35px 90px; transform: var(--agarre-i, none); }
+.eco-personaje [data-anclaje=mano-derecha] { transform-origin: 94px 91px; transform: var(--agarre-d, none); }
+.eco-personaje:has([data-animal=tortuga]:not([hidden])) {
+    --sombrero: translate(0px, -2px) scale(1); --gafas: translate(0px, 0px) scale(1);
+    --traje: translate(0px, 1px) scale(0.9, 0.83); --espalda: translate(0px, 2px) scale(0.9, 0.83);
+    --agarre-i: translate(-2px, 0px) scale(0.86); --agarre-d: translate(-4px, -4px) scale(0.86);
+}
+.eco-personaje:has([data-animal=mapache]:not([hidden])) {
+    --sombrero: translate(0px, -4px) scale(0.92); --gafas: translate(0px, 0px) scale(1.05);
+    --traje: translate(0px, 0px) scale(0.98, 0.96); --espalda: translate(1px, 1px) scale(0.98, 0.96);
+    --agarre-i: translate(1px, 0px) scale(0.91); --agarre-d: translate(-7px, -3px) scale(0.91);
+}
+.eco-personaje:has([data-animal=zorro]:not([hidden])) {
+    --sombrero: translate(-1px, -6px) scale(0.85); --gafas: translate(0px, -1px) scale(0.96);
+    --traje: translate(-1px, 0px) scale(0.85, 0.97); --espalda: translate(0px, 0px) scale(0.85, 0.97);
+    --agarre-i: translate(0px, -1px) scale(0.91); --agarre-d: translate(-8px, -4px) scale(0.91);
+}
+.eco-personaje:has([data-animal=ajolote]:not([hidden])) {
+    --sombrero: translate(0px, -5px) scale(0.92); --gafas: translate(0px, 1px) scale(1.07);
+    --traje: translate(4px, 0px) scale(0.78, 0.88); --espalda: translate(5px, 2px) scale(0.78, 0.88);
+    --agarre-i: translate(2px, -2px) scale(0.84); --agarre-d: translate(-7px, -5px) scale(0.84);
+}
+.eco-personaje:has([data-animal=conejo]:not([hidden])) {
+    --sombrero: translate(0px, -1px) scale(0.79); --gafas: translate(0px, 0px) scale(0.94);
+    --traje: translate(0px, -1px) scale(0.86, 1); --espalda: translate(-1px, 0px) scale(0.86, 1);
+    --agarre-i: translate(1px, -1px) scale(0.87); --agarre-d: translate(-8px, -4px) scale(0.87);
+}
+.eco-personaje:has([data-animal=oso]:not([hidden])) {
+    --sombrero: translate(0px, -3px) scale(0.94); --gafas: translate(0px, 1px) scale(1.06);
+    --traje: translate(0px, 0px) scale(1.08, 1); --espalda: translate(0px, 0px) scale(1.08, 1);
+    --agarre-i: translate(-1px, 0px) scale(0.98); --agarre-d: translate(-5px, -3px) scale(0.98);
+}
+.eco-personaje:has([data-animal=panda]:not([hidden])) {
+    --sombrero: translate(0px, -4px) scale(0.91); --gafas: translate(0px, 0px) scale(1.04);
+    --traje: translate(0px, 0px) scale(1.05, 1.02); --espalda: translate(1px, 0px) scale(1.05, 1.02);
+    --agarre-i: translate(-2px, 1px) scale(0.95); --agarre-d: translate(-5px, -3px) scale(0.95);
+}
+.eco-personaje:has([data-animal=abeja]:not([hidden])) {
+    --sombrero: translate(0px, 0px) scale(0.74); --gafas: translate(0px, 0px) scale(0.89);
+    --traje: translate(0px, 0px) scale(0.82, 0.92); --espalda: translate(0px, 1px) scale(0.82, 0.92);
+    --agarre-i: translate(2px, -2px) scale(0.81); --agarre-d: translate(-8px, -4px) scale(0.81);
+}
+.eco-personaje:has([data-animal=buho]:not([hidden])) {
+    --sombrero: translate(0px, -5px) scale(0.88); --gafas: translate(0px, 2px) scale(1.09);
+    --traje: translate(0px, 1px) scale(0.82, 0.96); --espalda: translate(1px, 1px) scale(0.82, 0.96);
+    --agarre-i: translate(2px, -1px) scale(0.87); --agarre-d: translate(-7px, -5px) scale(0.87);
+}
+.eco-personaje:has([data-animal=capibara]:not([hidden])) {
+    --sombrero: translate(3px, -4px) scale(0.92); --gafas: translate(1px, -1px) scale(0.99);
+    --traje: translate(2px, 1px) scale(1.04, 0.9); --espalda: translate(2px, 1px) scale(1.04, 0.9);
+    --agarre-i: translate(0px, 1px) scale(0.93); --agarre-d: translate(-6px, -2px) scale(0.93);
+}
+.eco-personaje:has([data-animal=ardilla]:not([hidden])) {
+    --sombrero: translate(0px, -6px) scale(0.84); --gafas: translate(0px, 0px) scale(1);
+    --traje: translate(0px, 0px) scale(0.79, 1); --espalda: translate(0px, 1px) scale(0.79, 1);
+    --agarre-i: translate(3px, -1px) scale(0.84); --agarre-d: translate(-9px, -4px) scale(0.84);
+}
+.eco-personaje:has([data-animal=rana]:not([hidden])) {
+    --sombrero: translate(0px, -3px) scale(0.92); --gafas: translate(0px, 1px) scale(1.08);
+    --traje: translate(0px, 3px) scale(0.97, 0.8); --espalda: translate(1px, 4px) scale(0.97, 0.8);
+    --agarre-i: translate(-2px, 2px) scale(0.9); --agarre-d: translate(-5px, -1px) scale(0.9);
+}
+.eco-personaje-preview .eco-personaje[data-movimientos=si] .eco-avatar-rig [data-animal]:not([hidden]) { animation: none; }
+.eco-avatar-rig { transform-origin: 60px 99px; }
+.eco-avatar-cabeza { transform-origin: 60px 68px; }
+.eco-avatar-cola, .eco-avatar-alas, .eco-avatar-orejas { transform-origin: center; transform-box: fill-box; }
+.eco-avatar-efecto { display: none; }
+.eco-animacion-controles { align-items: end; }
+.eco-animacion-controles label { display: grid; gap: .25rem; }
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-movimiento=reducido],[data-movimiento=no]) .eco-personaje[data-movimientos=si] {
+        &[data-animo=respirar] .eco-avatar-rig { animation: eco-aire 1.6s ease-in-out; }
+        &[data-animo=parpadeo] .eco-avatar-ojos { animation: eco-ojos .6s ease-in-out 2; }
+        &[data-animo=orejas] :is(.eco-avatar-orejas,.eco-apendice) { animation: eco-apendice-10g .46s ease-in-out 3; }
+        &[data-animo=cola] .eco-avatar-cola { animation: eco-apendice-10g .46s ease-in-out 3; }
+        &[data-animo=alas] .eco-avatar-alas { animation: eco-apendice-10g .25s ease-in-out 6; }
+        &[data-animo=alas] [data-animal=abeja] .eco-avatar-alas { animation-name: eco-alas-abeja; }
+        &[data-animo=alas] [data-animal=buho] .eco-avatar-alas { animation-duration:.5s; animation-iteration-count:3; }
+        &[data-animo=orejas] [data-animal=conejo] .eco-avatar-orejas { animation-name: eco-orejas-conejo; }
+        &[data-animo=cola] [data-animal=ardilla] .eco-avatar-cola { transform-origin:20% 85%; }
+        &[data-animo=salto] .eco-avatar-rig { animation: eco-brinco .75s ease-in-out; }
+        &[data-animo=sorpresa] .eco-avatar-rig { animation: eco-asombro 1s ease-out; }
+        &[data-animo=baile] .eco-avatar-rig { animation: eco-ritmo .65s ease-in-out 2; }
+        &[data-animo=inclinar] .eco-avatar-cabeza { animation: eco-inclina 1.4s ease-in-out; }
+        &:is([data-animo=objetos],[data-animo=regar],[data-animo=reciclar]) .eco-avatar-rig { animation: eco-inclina 1.4s ease-in-out; }
+        &[data-animo=descanso] .eco-avatar-rig { animation: eco-reposo 1.5s ease-in-out; }
+        &[data-animo=descanso] .eco-avatar-ojos { animation: eco-ojos 1.5s ease-in-out; }
+        &[data-animo=regar] .eco-avatar-gotas, &[data-animo=reciclar] .eco-avatar-reciclaje { display: inline; animation: eco-efecto 1.4s ease-out; }
+    }
+}
+@keyframes eco-alas-abeja { 45% { transform:scaleX(.8) rotate(-5deg); } }
+@keyframes eco-orejas-conejo { 40% { transform:skewX(10deg) scaleY(.93); } 75% { transform:skewX(-6deg); } }
+@keyframes eco-aire { 50% { transform: scale(1.02,1.045); } }
+@keyframes eco-ojos { 45%,55% { transform: scaleY(.13); } }
+@keyframes eco-apendice-10g { 35% { transform: rotate(9deg); } 75% { transform: rotate(-6deg); } }
+@keyframes eco-brinco { 45% { transform: translateY(-9px) scaleY(1.03); } 74% { transform: scale(1.03,.97); } }
+@keyframes eco-asombro { 25% { transform: translateY(-2px) scale(.95,1.09); } 55% { transform: scale(1.02,.98); } }
+@keyframes eco-ritmo { 25% { transform: translateY(-3px) rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes eco-inclina { 45%,60% { transform: rotate(-8deg) translateX(-2px); } }
+@keyframes eco-reposo { 42%,72% { transform: scaleY(.93); } }
+@keyframes eco-efecto { 0%,100% { opacity: 0; } 40%,65% { opacity: 1; } }

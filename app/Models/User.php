@@ -12,9 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LogicException;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_subject'])]
 class User extends Authenticatable
 {
     protected $attributes = ['rol' => 'CIUDADANO', 'activo' => true];
@@ -34,7 +37,31 @@ class User extends Authenticatable
             'password' => 'hashed',
             'rol' => RolEcoSuma::class,
             'activo' => 'boolean',
+            'password_pending' => 'boolean',
+            'invitation_attempted_at' => 'datetime',
+            'ecopersonaje' => 'array',
+            'preferencias' => 'array',
         ];
+    }
+
+    public function totalAvisosSinLeer(): int
+    {
+        return $this->unreadNotifications()->count();
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $usuario): void {
+            $usuario->public_id = (string) Str::uuid();
+            $usuario->codigo_ciudadano = $usuario->rol === RolEcoSuma::Ciudadano
+                ? sprintf('ECO-%06d', DB::table('numeracion_ciudadana')->insertGetId(['id' => null]))
+                : null;
+        });
+        static::updating(function (User $usuario): void {
+            if ($usuario->isDirty(['public_id', 'codigo_ciudadano'])) {
+                throw new LogicException('El identificador público es inmutable.');
+            }
+        });
     }
 
     public function centro(): BelongsTo

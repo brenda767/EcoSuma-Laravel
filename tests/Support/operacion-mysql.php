@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CentroAcopio;
 use App\Models\User;
 use App\Services\OperacionesEcoSuma;
 use Illuminate\Contracts\Console\Kernel;
@@ -19,7 +20,9 @@ try {
     match ($operacion) {
         'registrar' => $servicio->registrar($actor, $argv[5], (int) $recurso, 2000, $solicitud),
         'validar' => $servicio->resolver($actor, (int) $recurso, 'Validado'),
-        'canjear' => $servicio->canjear($actor, (int) $recurso, $solicitud),
+        'canjear' => $servicio->canjear($actor, $argv[5], (int) $recurso, $solicitud),
+        'centro' => CentroAcopio::create(['nombre' => $argv[5], 'direccion' => 'Calle ficticia']),
+        'ciudadano' => User::factory()->create(['name' => 'Nombre repetido 8C', 'email' => $argv[5]]),
     };
     echo 'aplicada';
 } catch (ValidationException) {

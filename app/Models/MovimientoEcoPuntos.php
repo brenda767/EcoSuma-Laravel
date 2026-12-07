@@ -20,4 +20,9 @@ class MovimientoEcoPuntos extends Model
     {
         return $this->belongsTo(Canje::class);
     }
+
+    public function ciudadano(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'usuario_id');
+    }
 }

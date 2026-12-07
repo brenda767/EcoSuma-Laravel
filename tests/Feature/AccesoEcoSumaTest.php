@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Auth\IdentidadEcoSuma;
 use App\Models\CentroAcopio;
 use App\Models\User;
-use App\Policies\AccesoEcoSumaPolicy;
+use Database\Seeders\EcoSumaDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
-use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 class AccesoEcoSumaTest extends TestCase
@@ -18,118 +16,71 @@ class AccesoEcoSumaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->withoutVite();
-        Http::preventStrayRequests();
-        Http::fake();
     }
 
-    public function test_el_inicio_de_sesion_verifica_la_contrasena_y_no_acepta_el_rol_del_navegador(): void
+    public function test_solo_personal_autorizado_inicia_sesion_y_los_ciudadanos_se_conservan(): void
     {
         $clave = fake()->password(16);
-        $usuario = User::factory()->create(['password' => $clave]);
-        $this->get(route('login'))->assertOk()->assertSee('Crear cuenta ciudadana');
-        $this->post(route('login.iniciar'), ['email' => $usuario->email, 'password' => fake()->password(17)])
+        $ciudadano = User::factory()->create(['password' => $clave]);
+        $administrador = User::factory()->create(['rol' => 'ADMINISTRADOR', 'password' => $clave]);
+        $centro = CentroAcopio::query()->create(['nombre' => 'Sede de pruebas', 'direccion' => 'Ficticia']);
+        $acopio = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $centro->id, 'password' => $clave]);
+        $this->get('/iniciar-sesion')->assertOk()->assertDontSee('Crear cuenta ciudadana');
+        $this->get('/registro')->assertNotFound();
+        $this->post('/registro')->assertNotFound();
+        $this->get('/panel/ciudadano')->assertNotFound();
+        $this->post('/panel/ciudadano/canjes')->assertNotFound();
+        $this->get('/demo')->assertNotFound();
+
+        $this->post('/iniciar-sesion', ['email' => $ciudadano->email, 'password' => $clave, 'rol' => 'ADMINISTRADOR'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post(route('login.iniciar'), ['email' => $usuario->email, 'password' => $clave, 'rol' => 'ADMINISTRADOR'])
-            ->assertRedirect(route('panel.ciudadano'));
-        $this->assertAuthenticatedAs($usuario);
-        Http::assertNothingSent();
-    }
+        $this->assertDatabaseHas('users', ['id' => $ciudadano->id, 'rol' => 'CIUDADANO']);
+        $this->actingAs($ciudadano)->get('/panel/acopio')->assertForbidden();
+        $this->get('/panel/administrador')->assertForbidden();
+        $this->post('/cerrar-sesion')->assertRedirect('/iniciar-sesion');
 
-    public function test_visitantes_no_pueden_acceder_a_paneles_con_datos_del_navegador(): void
-    {
-        foreach (['ciudadano', 'acopio', 'administrador'] as $panel) {
-            $this->get(route("panel.{$panel}", ['id' => 9, 'rol' => 'ADMINISTRADOR', 'centro_id' => 7]))
-                ->assertRedirect(route('login'));
+        foreach ([$administrador, $acopio] as $usuario) {
+            $this->post('/iniciar-sesion', ['email' => $usuario->email, 'password' => $clave])
+                ->assertRedirect('/panel/'.strtolower($usuario->rol->value));
+            $this->assertAuthenticatedAs($usuario);
+            $this->post('/cerrar-sesion')->assertRedirect('/iniciar-sesion');
+            $this->assertGuest();
         }
-        Http::assertNothingSent();
     }
 
-    #[DataProvider('roles')]
-    public function test_cada_rol_solo_accede_a_su_panel(string $rol, string $panel, string $titulo): void
+    public function test_sesiones_y_operaciones_no_aceptan_roles_enviados_por_el_navegador(): void
     {
-        $this->actingAs($this->usuario($rol));
-        $this->get(route("panel.{$panel}"))->assertOk()->assertSee($titulo)->assertSee('Cerrar sesión');
-
-        foreach (array_diff(['ciudadano', 'acopio', 'administrador'], [$panel]) as $otroPanel) {
-            $this->get(route("panel.{$otroPanel}", ['rol' => strtoupper($otroPanel)]))->assertForbidden();
-        }
-        Http::assertNothingSent();
+        $this->get('/panel/administrador?rol=ADMINISTRADOR')->assertRedirect('/iniciar-sesion');
+        $this->get('/panel/acopio')->assertRedirect('/iniciar-sesion');
+        $this->actingAs(User::factory()->create(['rol' => 'ACOPIO']))->get('/panel/acopio')->assertForbidden();
+        $this->actingAs(User::factory()->create(['rol' => 'ADMINISTRADOR']));
+        $this->post('/panel/acopio/reciclajes')->assertForbidden();
+        $this->patch('/panel/acopio/reciclajes/1')->assertForbidden();
+        $this->post('/panel/acopio/canjes')->assertStatus(405);
+        $this->put('/panel/acopio/materiales')->assertForbidden();
+        $this->get('/cerrar-sesion')->assertMethodNotAllowed();
     }
 
-    public static function roles(): array
+    public function test_cierre_de_sesion_invalida_el_id_y_exige_csrf(): void
     {
-        return [
-            'ciudadano' => ['CIUDADANO', 'ciudadano', 'Panel ciudadano'],
-            'acopio' => ['ACOPIO', 'acopio', 'Panel de acopio'],
-            'administrador' => ['ADMINISTRADOR', 'administrador', 'Panel de administración'],
-        ];
-    }
-
-    public function test_cuenta_de_acopio_sin_centro_no_accede(): void
-    {
-        $this->actingAs(User::factory()->create(['rol' => 'ACOPIO']))
-            ->get(route('panel.acopio'))->assertForbidden();
-    }
-
-    public function test_cerrar_sesion_borra_la_identidad_y_renueva_el_token(): void
-    {
-        $this->actingAs($this->usuario('ACOPIO'))->withSession(['_token' => 'token-anterior']);
+        $this->app->instance('env', 'local');
+        $this->actingAs(User::factory()->create(['rol' => 'ADMINISTRADOR']))->withSession(['_token' => 'token-valido']);
         $idAnterior = session()->getId();
-
-        $this->post(route('logout'))->assertRedirect(route('login'))
-            ->assertSessionMissing(IdentidadEcoSuma::SESSION_KEY);
+        $this->post('/cerrar-sesion')->assertStatus(419);
+        $this->assertAuthenticated();
+        $this->post('/cerrar-sesion', ['_token' => 'token-valido'])->assertRedirect('/iniciar-sesion');
         $this->assertGuest();
         $this->assertNotSame($idAnterior, session()->getId());
-        $this->assertNotSame('token-anterior', session()->token());
-        $this->get(route('panel.acopio'))->assertRedirect(route('login'));
-        $this->get(route('logout'))->assertMethodNotAllowed();
+        $this->assertNotSame('token-valido', session()->token());
     }
 
-    public function test_los_post_de_sesion_requieren_csrf(): void
+    public function test_el_seeder_se_bloquea_fuera_del_entorno_local(): void
     {
-        // En el entorno de PHPUnit el middleware omite la verificación por defecto.
-        $this->app->instance('env', 'local');
-        $this->actingAs($this->usuario('CIUDADANO'))->withSession(['_token' => 'token-valido']);
-
-        $this->post(route('login.iniciar'))->assertStatus(419);
-        $this->post(route('logout'))->assertStatus(419);
-        $this->assertAuthenticated();
-        $this->post(route('logout'), ['_token' => 'token-valido'])->assertRedirect(route('login'))
-            ->assertSessionMissing(IdentidadEcoSuma::SESSION_KEY);
-        $this->assertGuest();
-    }
-
-    public function test_las_politicas_delimitan_titular_centro_y_administracion(): void
-    {
-        $politica = new AccesoEcoSumaPolicy;
-        $ciudadano = IdentidadEcoSuma::desdeSesion(self::datos('CIUDADANO'));
-        $acopio = IdentidadEcoSuma::desdeSesion(self::datos('ACOPIO'));
-        $administrador = IdentidadEcoSuma::desdeSesion(self::datos('ADMINISTRADOR'));
-
-        $this->assertTrue($politica->consultarActividadPropia($ciudadano, 9));
-        $this->assertFalse($politica->consultarActividadPropia($ciudadano, 10));
-        $this->assertFalse($politica->consultarActividadPropia($administrador, 9));
-        $this->assertTrue($politica->gestionarCentro($acopio, 7));
-        $this->assertFalse($politica->gestionarCentro($acopio, 8));
-        $this->assertFalse($politica->gestionarCentro($administrador, 7));
-        $this->assertTrue($politica->consultarInformacionGeneral($administrador));
-        $this->assertTrue($politica->crearPersonalAcopio($administrador));
-        $this->assertFalse($politica->crearPersonalAcopio($ciudadano));
-        $this->assertFalse($politica->crearPersonalAcopio($acopio));
-    }
-
-    private static function datos(string $rol): array
-    {
-        return ['id' => 9, 'nombre' => 'Identidad de prueba', 'rol' => $rol, 'centro_id' => $rol === 'ACOPIO' ? 7 : null];
-    }
-
-    private function usuario(string $rol): User
-    {
-        return User::factory()->create(['rol' => $rol, 'centro_id' => $rol === 'ACOPIO'
-            ? CentroAcopio::query()->create(['nombre' => 'Centro de pruebas', 'direccion' => 'Dirección ficticia'])->id
-            : null]);
+        $this->app->instance('env', 'production');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Se requiere MySQL local');
+        app(EcoSumaDemoSeeder::class)->run();
     }
 }

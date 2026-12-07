@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Auth\RolEcoSuma;
+use App\Mail\CorreoEcoSuma;
 use App\Models\Beneficio;
 use App\Models\CentroAcopio;
 use App\Models\Material;
@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -26,97 +27,123 @@ class OperacionesEcoSumaTest extends TestCase
         Http::fake();
     }
 
-    public function test_flujo_persistente_desde_el_reciclaje_hasta_el_canje(): void
+    public function test_acopio_solo_opera_con_materiales_y_entregas_de_su_centro_y_separa_unidades(): void
     {
-        $centro = $this->centro('Centro propio');
-        $otroCentro = $this->centro('Centro ajeno');
-        $persona = User::factory()->create();
-        $acopio = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $centro->id]);
-        $material = Material::query()->create(['nombre' => 'Papel local', 'categoria' => 'Papel', 'puntos_por_kg' => 10]);
-        $beneficio = Beneficio::query()->create(['nombre' => 'Taller local', 'descripcion' => 'Una plaza', 'puntos' => 12, 'stock' => 1]);
-        $ajeno = Reciclaje::query()->create(['usuario_id' => $persona->id, 'centro_id' => $otroCentro->id,
-            'material_id' => $material->id, 'registrado_por' => $acopio->id, 'gramos' => 1000, 'tasa_por_kg' => 10]);
+        $centro = $this->centro('Sede propia');
+        $ajeno = $this->centro('Sede ajena');
+        $actor = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $centro->id]);
+        $ciudadano = User::factory()->create();
+        $pet = $this->material('PET', 14);
+        $pieza = $this->material('Equipo', 0, 'pieza', 7);
+        $centro->materiales()->attach($pet->id);
+        $ajeno->materiales()->attach($pieza->id);
 
-        $this->actingAs($acopio)->post('/panel/acopio/reciclajes', ['correo' => $persona->email, 'material' => $material->id, 'kilos' => '-1'])
-            ->assertSessionHasErrors('kilos');
-        $formulario = ['correo' => $persona->email, 'material' => $material->id, 'kilos' => '2.550',
-            'centro_id' => $otroCentro->id, 'solicitud' => (string) Str::uuid()];
-        $this->post('/panel/acopio/reciclajes', $formulario)
-            ->assertRedirect('/panel/acopio/reciclajes');
-        $this->post('/panel/acopio/reciclajes', $formulario)->assertRedirect('/panel/acopio/reciclajes');
-        $this->post('/panel/acopio/reciclajes', array_replace($formulario, ['kilos' => '3']))->assertConflict();
+        $this->actingAs($actor)->get('/panel/acopio/reciclajes')->assertOk()->assertSee('PET')->assertDontSee('Equipo');
+        $datos = ['correo' => $ciudadano->email, 'material' => $pieza->id, 'cantidad' => '2.5', 'solicitud' => (string) Str::uuid()];
+        $this->post('/panel/acopio/reciclajes', $datos)->assertSessionHasErrors('entrega');
+        $this->put('/panel/acopio/materiales', ['materiales' => [$pet->id, $pieza->id], 'centro_id' => $ajeno->id])->assertRedirect();
+        $this->assertDatabaseCount('centro_materiales', 3);
+        $this->post('/panel/acopio/reciclajes', $datos)->assertSessionHasErrors('cantidad');
+
+        $porPieza = array_replace($datos, ['cantidad' => '2']);
+        $this->post('/panel/acopio/reciclajes', $porPieza)->assertRedirect();
+        $this->post('/panel/acopio/reciclajes', $porPieza)->assertRedirect();
+        $pesada = array_replace($datos, ['material' => $pet->id, 'solicitud' => (string) Str::uuid(), 'centro_id' => $ajeno->id]);
+        $this->post('/panel/acopio/reciclajes', $pesada)->assertRedirect();
         $this->assertDatabaseCount('reciclajes', 2);
-        $entrega = Reciclaje::query()->latest('id')->firstOrFail();
-        $this->assertSame($centro->id, $entrega->centro_id);
-        $this->get('/panel/acopio/reciclajes')->assertOk()->assertDontSee('Centro ajeno')->assertSee('Registrar entrega');
-        $this->patch('/panel/acopio/reciclajes/'.$ajeno->id, ['estado' => 'Validado'])->assertNotFound();
-        $material->update(['puntos_por_kg' => 100]);
-        $this->patch('/panel/acopio/reciclajes/'.$entrega->id, ['estado' => 'Validado'])->assertRedirect();
-        $this->patch('/panel/acopio/reciclajes/'.$entrega->id, ['estado' => 'Validado'])->assertSessionHasErrors('entrega');
-        $this->assertSame(25, $entrega->fresh()->puntos);
-        $this->assertSame(25, (int) $persona->movimientos()->sum('puntos'));
+        $this->assertSame(0, $ciudadano->movimientos()->count());
+        $pet->update(['puntos_por_kg' => 500]);
 
-        $solicitud = (string) Str::uuid();
-        $this->actingAs($persona)->get('/panel/ciudadano/beneficios')->assertOk()->assertSee('Canjear');
-        $this->post('/panel/ciudadano/canjes', ['beneficio' => $beneficio->id, 'solicitud' => $solicitud])
-            ->assertRedirect('/panel/ciudadano/canjes');
-        $this->post('/panel/ciudadano/canjes', ['beneficio' => $beneficio->id, 'solicitud' => $solicitud])->assertRedirect();
-        $this->assertDatabaseCount('canjes', 1);
-        $this->assertSame(0, $beneficio->fresh()->stock);
-        $this->assertSame(13, (int) $persona->movimientos()->sum('puntos'));
-        $this->post('/cerrar-sesion')->assertRedirect('/iniciar-sesion');
-        $this->actingAs($persona->fresh())->get('/panel/ciudadano/canjes')->assertOk()->assertSee('Taller local');
-        $this->get('/panel/ciudadano/ecopuntos')->assertOk()->assertSee('13')->assertSee('Canje');
+        $otroRegistro = $ciudadano->reciclajes()->create(['material_id' => $pet->id, 'centro_id' => $ajeno->id,
+            'registrado_por' => $actor->id, 'gramos' => 1000, 'tasa_por_kg' => 14]);
+        $this->patch('/panel/acopio/reciclajes/'.$otroRegistro->id, ['estado' => 'Validado'])->assertNotFound();
+        foreach (Reciclaje::query()->where('centro_id', $centro->id)->get() as $entrega) {
+            $this->patch('/panel/acopio/reciclajes/'.$entrega->id, ['estado' => 'Validado'])->assertRedirect();
+            $this->patch('/panel/acopio/reciclajes/'.$entrega->id, ['estado' => 'Validado'])->assertSessionHasErrors('entrega');
+        }
+        $this->assertSame(49, (int) $ciudadano->movimientos()->sum('puntos'));
+        $this->get('/panel/acopio/reportes')->assertOk()->assertSee('2.500')->assertDontSee('Sede ajena');
+        $this->get('/panel/acopio')->assertViewHas('indicadores', fn ($i) => $i['Piezas validadas'] === 2 && $i['Kilogramos validados'] === 2.5);
+        $this->get('/centros-acopio/'.$ajeno->id)->assertOk()->assertSee('Equipo')->assertDontSee('PET');
+        $this->put('/panel/acopio/materiales', ['materiales' => [$pet->id]])->assertRedirect();
+        $this->assertDatabaseHas('centro_materiales', ['centro_id' => $centro->id, 'material_id' => $pieza->id, 'aceptado' => false]);
+        $this->get('/centros-acopio/'.$centro->id)->assertOk()->assertDontSee('Equipo');
+        $this->get('/panel/acopio/reciclajes')->assertOk()->assertDontSee('Equipo');
+        $this->get('/panel/acopio/consultas-generales?tipo=aceptadas')->assertOk()->assertSee('Equipo');
         Http::assertNothingSent();
     }
 
-    public function test_canje_sin_saldo_no_cambia_stock_y_los_datos_ajenos_se_excluyen(): void
+    public function test_canje_registra_operador_y_beneficiario_sin_duplicar_cargos(): void
     {
+        $centro = $this->centro('Sede propia');
+        $otroCentro = $this->centro('Otra sede');
+        $actor = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $centro->id]);
+        $otroActor = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $otroCentro->id]);
         $ciudadano = User::factory()->create();
         $otro = User::factory()->create();
-        $beneficio = Beneficio::query()->create(['nombre' => 'Beneficio ajeno', 'descripcion' => 'Ejemplo', 'puntos' => 9, 'stock' => 2]);
-        $otro->canjes()->create(['beneficio_id' => $beneficio->id, 'puntos' => 9, 'solicitud' => Str::uuid()]);
-        $this->actingAs($ciudadano)->get('/panel/ciudadano/canjes')->assertOk()->assertDontSee('Beneficio ajeno');
-        $this->post('/panel/ciudadano/canjes', ['beneficio' => $beneficio->id, 'solicitud' => (string) Str::uuid(), 'usuario_id' => $otro->id])
-            ->assertSessionHasErrors('canje');
+        $material = $this->material('PET', 14);
+        $beneficio = Beneficio::query()->create(['nombre' => 'Taller local', 'descripcion' => 'Una plaza', 'puntos' => 25, 'stock' => 1]);
+        $entrega = $ciudadano->reciclajes()->create(['centro_id' => $centro->id, 'material_id' => $material->id,
+            'registrado_por' => $actor->id, 'gramos' => 2000, 'tasa_por_kg' => 14]);
+        $this->actingAs($actor)->patch('/panel/acopio/reciclajes/'.$entrega->id, ['estado' => 'Validado'])->assertRedirect();
+        $admin = User::factory()->create(['rol' => 'ADMINISTRADOR']);
+        $this->actingAs($admin);
+        $datos = ['beneficio' => $beneficio->id, 'ciudadano' => $ciudadano->public_id, 'solicitud' => (string) Str::uuid(), 'centro_id' => $otroCentro->id];
+        $this->post('/panel/administrador/canjes', array_replace($datos, ['ciudadano' => $otro->public_id]))->assertSessionHasErrors('canje');
+        $this->assertSame(1, $beneficio->fresh()->stock);
+        $this->post('/panel/administrador/canjes', $datos)->assertRedirect('/panel/administrador/canjes');
+        $this->post('/panel/administrador/canjes', $datos)->assertRedirect();
         $this->assertDatabaseCount('canjes', 1);
-        $this->assertDatabaseCount('movimientos_ecopuntos', 0);
-        $this->assertSame(2, $beneficio->fresh()->stock);
-        $this->post('/panel/administrador/usuarios')->assertForbidden();
+        $this->assertDatabaseHas('canjes', ['centro_id' => null, 'operador_id' => $admin->id, 'usuario_id' => $ciudadano->id, 'puntos' => 25]);
+        $this->assertSame(3, (int) $ciudadano->movimientos()->sum('puntos'));
+        $this->assertSame(0, $beneficio->fresh()->stock);
+        $this->get('/panel/administrador/canjes')->assertOk()->assertSee('Taller local');
+        $this->post('/panel/administrador/canjes', array_replace($datos, ['ciudadano' => $otro->public_id]))->assertConflict();
+        $this->actingAs($otroActor)->get('/panel/acopio/canjes?centro_id='.$centro->id)->assertNotFound();
+        $this->get('/panel/acopio/movimientos')->assertNotFound();
+        $this->post('/panel/administrador/canjes', $datos)->assertForbidden();
     }
 
-    public function test_altas_fijan_los_roles_y_guardan_hashes(): void
+    public function test_admin_consulta_con_filtros_graficas_y_paginacion_y_solo_crea_personal(): void
     {
-        $centro = $this->centro('Centro para personal');
+        $centro = $this->centro('Sede principal');
+        $material = $this->material('PET', 14);
+        $acopio = User::factory()->create(['rol' => 'ACOPIO', 'centro_id' => $centro->id]);
+        $ciudadano = User::factory()->create();
+        $entrega = $ciudadano->reciclajes()->create(['centro_id' => $centro->id, 'material_id' => $material->id,
+            'registrado_por' => $acopio->id, 'gramos' => 2000, 'tasa_por_kg' => 14, 'estado' => 'Validado', 'puntos' => 28]);
+        $ciudadano->movimientos()->create(['reciclaje_id' => $entrega->id, 'puntos' => 28]);
+        User::factory()->count(12)->create();
+        $this->actingAs(User::factory()->create(['rol' => 'ADMINISTRADOR']));
+        $this->get('/panel/administrador')->assertOk()
+            ->assertViewHas('indicadores', fn ($i) => $i['Ciudadanos registrados'] === 13 && $i['EcoPuntos acreditados'] === 28)
+            ->assertViewHas('graficas', fn ($g) => $g['Reciclajes por centro'] === ['Sede principal' => 1]
+                && array_sum($g['EcoPuntos otorgados por mes']) === 28 && $g['Estados de entregas'] === ['Validado' => 1]);
+        $this->get('/panel/administrador/usuarios?page=2')->assertOk()->assertViewHas('filas', fn ($f) => $f->currentPage() === 2);
+        foreach (['centros', 'materiales', 'movimientos', 'canjes', 'reportes'] as $seccion) {
+            $this->get('/panel/administrador/'.$seccion)->assertOk();
+        }
+        $url = '/panel/administrador/consultas?centro_id='.$centro->id.'&material_id='.$material->id.'&estado=Validado';
+        $this->get($url.'&desde='.now('America/Mexico_City')->toDateString())->assertOk()->assertSee('#'.$entrega->id);
+        $this->get($url.'&hasta=2000-01-01')->assertOk()->assertSee('No encontramos coincidencias');
         $clave = fake()->password(18);
-        $this->post('/registro', ['name' => 'Vecina', 'email' => 'vecina@example.test', 'rol' => 'ADMINISTRADOR',
-            'password' => $clave, 'password_confirmation' => $clave])->assertRedirect('/panel/ciudadano');
-        $ciudadana = User::query()->where('email', 'vecina@example.test')->firstOrFail();
-        $this->assertSame(RolEcoSuma::Ciudadano, $ciudadana->rol);
-        $this->assertNotSame($clave, $ciudadana->password);
-        $this->assertTrue(Hash::check($clave, $ciudadana->password));
-        $this->actingAs(User::factory()->create(['rol' => 'ADMINISTRADOR']))
-            ->post('/panel/administrador/usuarios', ['name' => 'Auxiliar', 'email' => 'auxiliar@example.test', 'rol' => 'ADMINISTRADOR',
-                'centro_id' => $centro->id, 'password' => $clave, 'password_confirmation' => $clave])->assertRedirect('/panel/administrador/usuarios');
-        $this->get('/panel/administrador/usuarios')->assertOk()->assertSee('Auxiliar');
-        $this->get('/panel/administrador/reportes?estado=Validado')->assertOk()->assertSee('Kilogramos validados');
-        $this->assertDatabaseHas('users', ['email' => 'auxiliar@example.test', 'rol' => 'ACOPIO', 'centro_id' => $centro->id]);
-    }
-
-    public function test_catalogos_publicos_leen_exclusivamente_la_base_local(): void
-    {
-        $centro = $this->centro('Centro local');
-        $material = Material::query()->create(['nombre' => 'Cartón local', 'categoria' => 'Papel', 'puntos_por_kg' => 5]);
-        $this->get('/materiales')->assertOk()->assertSee('Cartón local');
-        $this->get('/materiales/'.$material->id)->assertOk();
-        $this->get('/centros-acopio')->assertOk()->assertSee('Centro local');
-        $this->get('/centros-acopio/'.$centro->id)->assertOk();
-        $this->get('/centros-acopio/cercanos?latitud=20&longitud=-98')->assertOk()->assertSee('0.00 km');
-        Http::assertNothingSent();
+        $this->post('/panel/administrador/usuarios', ['name' => 'Auxiliar', 'email' => 'auxiliar@example.test', 'rol' => 'ADMINISTRADOR',
+            'centro_id' => $centro->id, 'password' => $clave, 'password_confirmation' => $clave])->assertRedirect('/panel/administrador/usuarios');
+        $auxiliar = User::query()->where('email', 'auxiliar@example.test')->firstOrFail();
+        $this->assertSame('ACOPIO', $auxiliar->rol->value);
+        $this->assertFalse(Hash::check($clave, $auxiliar->password));
+        Mail::assertSent(CorreoEcoSuma::class, fn ($correo) => $correo->hasTo($auxiliar->email)
+            && $correo->accion === 'Establecer mi contraseña');
     }
 
     private function centro(string $nombre): CentroAcopio
     {
-        return CentroAcopio::query()->create(['nombre' => $nombre, 'direccion' => 'Dirección de pruebas', 'latitud' => 20, 'longitud' => -98]);
+        return CentroAcopio::query()->create(['nombre' => $nombre, 'direccion' => 'Dirección ficticia', 'latitud' => 20, 'longitud' => -98]);
+    }
+
+    private function material(string $nombre, int $tasaKg, string $unidad = 'kg', ?int $tasaPieza = null): Material
+    {
+        return Material::query()->create(['nombre' => $nombre, 'categoria' => 'Pruebas', 'puntos_por_kg' => $tasaKg,
+            'unidad' => $unidad, 'puntos_por_pieza' => $tasaPieza]);
     }
 }

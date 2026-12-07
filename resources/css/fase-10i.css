@@ -1,0 +1,95 @@
+.eco-action { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; text-align:center; }
+.eco-action .eco-icono { flex:0 0 1rem; }
+.eco-module-heading,.eco-localizador-header { display:flex; align-items:center; gap:1rem; }
+.eco-module-heading { justify-content:space-between; flex-wrap:wrap; }
+.eco-directorio-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; padding:0; }
+.eco-directorio-stats .eco-card { display:flex; flex-direction:row; align-items:center; gap:.75rem; padding:1rem; }
+.eco-directorio-stats dd { margin:0; font-size:1.5em; font-weight:750; }
+.eco-stat-icon,.eco-step-index { display:inline-grid; place-items:center; flex:none; width:2.65rem; height:2.65rem; border-radius:.75rem; background:#dcebd2; color:#20563b; }
+.eco-directorio-stats .eco-card:nth-child(2) .eco-stat-icon { background:#cce8d9; }
+.eco-directorio-stats .eco-card:nth-child(3) .eco-stat-icon { background:#eee6d3; color:#684e28; }
+.eco-directorio-filter { margin:0; }
+.eco-directorio-search { display:grid; gap:.35rem; }
+.eco-directorio-search input { padding-inline-end:2.4rem; }
+.eco-body .eco-directorio-search input:focus { outline:2px solid var(--eco-foco-campo-8h,currentColor); outline-offset:2px; }
+html[data-contraste=alto] .eco-body .eco-directorio-search input:focus { outline:3px solid #b77318; outline-offset:3px; }
+.eco-directorio-search input::-webkit-search-cancel-button { appearance:none; }
+.eco-limpiar-busqueda { position:absolute; inset-inline-end:.45rem; inset-block-start:50%; transform:translateY(-50%); display:grid; place-items:center; width:1.65rem; height:1.65rem; border:0; background:transparent; color:inherit; font-size:1.3em; cursor:pointer; }
+.eco-limpiar-busqueda[hidden] { display:none; }
+.eco-limpiar-busqueda:focus-visible { outline:2px solid currentColor; border-radius:.25rem; }
+.eco-directorio-tools > p { margin:0; font-size:.87em; }
+.eco-button .eco-icono,.eco-button-secondary .eco-icono { flex-shrink:0; }
+.eco-mobile-hero { align-items:center; gap:clamp(1rem,4vw,3rem); background:var(--eco-tarjeta,#edf4e7); border:1px solid var(--eco-borde,#d6e5d1); padding:clamp(1rem,3.7vw,2.75rem); }
+.eco-mobile-hero h1 { max-inline-size:19ch; font-size:clamp(2rem,4.2vw,3.65rem); line-height:1.06; margin:.5rem 0 1rem; }
+.eco-mobile-visual { margin:0; text-align:center; }
+.eco-mobile-visual img.eco-inicio-img { width:100%; height:auto; max-width:35rem; object-fit:contain; margin:auto; }
+.eco-mobile-visual figcaption { font-size:.82em; }
+.eco-mobile-features { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+.eco-mobile-features .eco-card { padding:1rem; }
+.eco-mobile-features .eco-ilustracion { width:4.75rem; height:3.5rem; object-fit:contain; object-position:left center; margin:0; }
+.eco-mobile-features h3,.eco-camino h3 { font-size:1.05em; font-weight:750; margin:.5rem 0; }
+.eco-mobile-features p,.eco-camino p { margin:0; line-height:1.5; }
+.eco-camino { list-style:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; padding:0; margin:0; }
+.eco-camino li { border:1px solid var(--eco-borde,#d6e5d1); background:var(--eco-tarjeta,#fff); border-radius:.9rem; padding:1rem; position:relative; }
+.eco-camino-numero { display:inline-grid; place-items:center; border-radius:50%; width:1.75rem; height:1.75rem; margin-inline-end:.5rem; background:#285c41; color:white; font-weight:750; vertical-align:middle; }
+.eco-camino .eco-icono { vertical-align:middle; }
+.eco-camino li:not(:last-child)::after { content:''; position:absolute; top:1.85rem; left:100%; width:.75rem; height:.12rem; background:currentColor; opacity:.3; }
+.eco-programas-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:1rem; }
+.eco-programas-grid > .eco-vacio { grid-column:1/-1; }
+.eco-programas-grid .eco-programa { padding:0; overflow:hidden; gap:0; align-items:stretch; }
+.eco-programa-media { height:clamp(10rem,18vw,13rem); background:#e8f1e1; }
+.eco-programa-media img { width:100%; height:100%; display:block; object-fit:cover; }
+.eco-programa-media .eco-ilustracion { object-fit:contain; padding:.65rem; margin:0; max-height:none; }
+.eco-programa-cuerpo { padding:1rem; display:grid; justify-items:start; gap:.65rem; }
+.eco-programa-cuerpo h3,.eco-programa-cuerpo p,.eco-programa-cuerpo dl { margin:0; }
+.eco-programa-estado { display:flex; gap:.5rem; flex-wrap:wrap; }
+.eco-programa-cuerpo summary { cursor:pointer; font-weight:650; }
+.eco-programa-cuerpo dd { margin:0 0 .5rem; }
+.eco-programa-cuerpo dt,.eco-programa-fecha { font-weight:650; }
+.eco-localizador { background:var(--eco-tarjeta,#fff); border:1px solid var(--eco-borde,#cbdcca); border-radius:1rem; padding:clamp(.75rem,2vw,1.5rem); gap:.85rem; }
+.eco-localizador h2,.eco-localizador p { margin:0; }
+.eco-localizador h2 { font-size:1.25em; font-weight:750; }
+.eco-localizador-tools { display:grid; grid-template-columns:minmax(10rem,1fr) auto auto; gap:.65rem; width:100%; align-items:end; }
+.eco-localizador-tools[hidden] { display:none; }
+.eco-localizador :is(input,label) { width:100%; }
+.eco-localizador input { min-height:2.5rem; padding:.45rem .7rem; }
+.eco-localizador-tools .eco-action { min-height:2.5rem; }
+.eco-localizador label { display:grid; gap:.35rem; }
+.eco-localizador .eco-mapa-lienzo { height:clamp(20rem,45vh,26rem); }
+.eco-localizador-coordenadas { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; }
+.eco-localizador-coordenadas p { font-size:.86em; margin-top:.5rem; }
+.eco-punto-seleccionado { display:grid; justify-items:start; gap:.35rem; padding:.75rem; border-radius:.75rem; background:color-mix(in srgb,currentColor 7%,transparent); }
+.eco-punto-seleccionado [data-valido=si] { background:#dcebd2; color:#204d38; padding:.15rem .45rem; border-radius:.3rem; overflow-wrap:anywhere; }
+.eco-operaciones-centros { margin-bottom:1rem; }
+.eco-tabla-catalogo table { min-width:42rem; }
+.eco-tabla-catalogo table :is(th,td) { padding:.55rem .75rem; }
+.eco-tabla-catalogo th:first-child { min-width:10rem; }
+.eco-tabla-catalogo .eco-ficha-centro { word-break:normal; overflow-wrap:break-word; }
+.eco-tabla-catalogo .eco-ficha-centro .eco-ilustracion { width:2rem; height:2rem; object-fit:contain; }
+.eco-tabla-catalogo .eco-action { white-space:nowrap; }
+.eco-canje-campos > div,.eco-canje-confirmacion { min-width:0; border:1px solid var(--eco-borde,#ccd9d1); border-radius:.8rem; padding:1rem; }
+.eco-canje-confirmacion { margin-top:1rem; }
+.eco-canje h3 { margin:.15rem 0 .8rem; font-weight:750; }
+.eco-step-index { width:1.65rem; height:1.65rem; margin-inline-end:.45rem; }
+.eco-canje [data-canje-identidad]:not([hidden]) { margin:.75rem 0 0; padding:.7rem; border-radius:.65rem; background:color-mix(in srgb,currentColor 8%,transparent); }
+.eco-vestidor-fondo,.eco-vestidor-guardado { margin:.35rem 0; }
+.eco-personaje-ajustes .eco-lote-acciones { border-top:1px solid var(--eco-borde,#ccd9d1); padding-top:1rem; margin-top:.85rem; }
+.eco-equipamiento label { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:.35rem; padding:.5rem; }
+.eco-equipamiento label:has(svg) span { grid-column:1/-1; }
+.eco-equipamiento .eco-mini-accesorio { width:2.35rem; height:2.35rem; justify-self:center; margin:0; }
+@media(max-width:1050px) {
+    .eco-mobile-features { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:790px) {
+    .eco-mobile-features,.eco-programas-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .eco-camino { grid-template-columns:1fr; }
+    .eco-camino li:not(:last-child)::after { top:100%; left:1.8rem; width:.12rem; height:.75rem; }
+    .eco-localizador-tools,.eco-localizador-coordenadas { grid-template-columns:1fr; }
+}
+@media(max-width:490px) {
+    .eco-programas-grid,.eco-mobile-features { grid-template-columns:1fr; }
+    .eco-directorio-stats { gap:.4rem; }
+    .eco-directorio-stats .eco-card { padding:.5rem .3rem; flex-direction:column; text-align:center; gap:.25rem; overflow-wrap:anywhere; }
+    .eco-directorio-stats .eco-stat-icon { width:1.8rem; height:1.8rem; }
+    .eco-localizador .eco-mapa-lienzo { height:17rem; }
+}

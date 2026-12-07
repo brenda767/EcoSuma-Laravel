@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\RolEcoSuma;
+use App\Models\Campana;
+use App\Models\Taller;
 use App\Services\CatalogoPublico;
+use App\Services\CatalogoLocal;
 use App\Services\Ktor\KtorException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
@@ -16,12 +21,99 @@ final class CatalogoController extends Controller
 
     public function materiales(): Response
     {
-        return $this->mostrar('materiales.index', fn () => ['materiales' => $this->catalogo->materiales()], 'materiales');
+        return $this->mostrar('materiales.index', fn () => $this->fichasMateriales($this->catalogo->materiales()), 'materiales');
+    }
+
+    public function inicio(Request $request): Response|RedirectResponse
+    {
+        $usuario = $request->user();
+        if ($usuario?->activo && ! $usuario->password_pending) {
+            if ($usuario->rol === RolEcoSuma::Administrador) {
+                return redirect()->route('panel.administrador')->header('Cache-Control', 'private, no-store');
+            }
+            if ($usuario->rol === RolEcoSuma::Acopio && $usuario->centro?->activo) {
+                return redirect()->route('panel.acopio')->header('Cache-Control', 'private, no-store');
+            }
+        }
+
+        return $this->mostrar('inicio', function (): array {
+            $centros = $this->catalogo->centros();
+
+            $materiales = $this->catalogo instanceof CatalogoLocal
+                ? $this->catalogo->materiales(4) : array_slice($this->catalogo->materiales(), 0, 4);
+
+            return $this->fichasMateriales($materiales) + [
+                'centros' => array_slice($centros, 0, 3),
+                'puntosPortada' => $this->puntosCentros($centros),
+                'programasSinteticos' => $this->programasSinteticos(),
+                'talleres' => Taller::query()->publico()->orderBy('fecha')->limit(3)->get(),
+                'campanas' => Campana::query()->vigente()->with(['materiales','centros'])->orderByDesc('desde')->limit(3)->get(),
+            ];
+        }, 'inicio');
+    }
+
+    private function fichasMateriales(array $materiales): array
+    {
+        return [
+            'materiales' => $materiales,
+            'centrosPorMaterial' => $this->catalogo instanceof CatalogoLocal ? $this->catalogo->centrosPorMaterial($materiales) : null,
+        ];
+    }
+
+    private function programasSinteticos(): array
+    {
+        $programas = ['talleres' => [], 'campanas' => []];
+        $lotes = \Illuminate\Support\Facades\DB::table('ecosuma_lotes_sinteticos')
+            ->get(['resumen->talleres as talleres', 'resumen->campanas as campanas']);
+        foreach ($lotes as $lote) {
+            foreach ($programas as $tipo => $ids) {
+                $programas[$tipo] = array_merge($ids, array_map('intval', (array) json_decode($lote->{$tipo} ?? '', true)));
+            }
+        }
+
+        return $programas;
+    }
+
+    private function puntosCentros(array $centros): array
+    {
+        return collect($centros)->filter(fn ($centro) => $centro->latitud !== null && $centro->longitud !== null
+            && abs($centro->latitud) <= 90 && abs($centro->longitud) <= 180)->map(fn ($centro) => [
+                'latitud' => $centro->latitud, 'longitud' => $centro->longitud, 'nombre' => $centro->nombre,
+                'direccion' => $centro->direccion, 'horario' => $centro->horario, 'url' => route('centros.show', $centro->id),
+            ])->values()->all();
+    }
+
+    public function programas(Request $request, string $tipo): Response
+    {
+        abort_unless(in_array($tipo, ['talleres', 'campanas'], true), 404);
+
+        $filtros = $request->validate(['por_pagina' => ['nullable', 'integer', 'in:25,50,100']]);
+
+        return $this->mostrar('programas', fn () => [
+            'tipo' => $tipo,
+            'programasSinteticos' => $this->programasSinteticos(),
+            'programas' => ($tipo === 'talleres' ? Taller::query()->publico()->orderBy('fecha')
+                : Campana::query()->vigente()->with(['materiales','centros'])->orderByDesc('desde'))->paginate((int) ($filtros['por_pagina'] ?? 50))->withQueryString(),
+        ], $tipo);
+    }
+
+    public function imagenMaterial(\App\Models\Material $material)
+    {
+        $archivo = $material->imagen;
+        $disco = \Illuminate\Support\Facades\Storage::disk('local');
+        abort_unless($material->activo && is_string($archivo) && str_starts_with($archivo, 'ecosuma-materiales/')
+            && $disco->exists($archivo), 404);
+
+        return $disco->response($archivo, headers: ['X-Content-Type-Options' => 'nosniff']);
     }
 
     public function material(string $id): Response
     {
-        return $this->mostrar('materiales.show', fn () => ['material' => $this->catalogo->material($id)], 'materiales');
+        return $this->mostrar('materiales.show', function () use ($id): array {
+            $material = $this->catalogo->material($id);
+
+            return ['material' => $material] + $this->fichasMateriales([$material]);
+        }, 'materiales');
     }
 
     public function centros(): Response
@@ -60,7 +152,10 @@ final class CatalogoController extends Controller
 
     public function centro(string $id): Response
     {
-        return $this->mostrar('centros.show', fn () => ['centro' => $this->catalogo->centro($id)], 'centros');
+        return $this->mostrar('centros.show', fn () => [
+            'centro' => $this->catalogo->centro($id),
+            'aceptados' => $this->catalogo instanceof CatalogoLocal ? $this->catalogo->aceptados($id) : null,
+        ], 'centros');
     }
 
     private function mostrar(string $vista, callable $consultar, string $seccion): Response

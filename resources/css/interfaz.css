@@ -1,0 +1,137 @@
+.eco-body { --borde-eco: #dce6dc; --suave-eco: #eaf1e5; font-size: 15px; }
+.eco-shell { width: min(calc(100% - 48px), 1380px); }
+.eco-header { background: #fff; }
+.eco-header-inner { min-height: 66px; padding-block: 6px; }
+.eco-brand { gap: .62rem; font-size: clamp(1.32rem, 2.6vw, 1.85rem); white-space: nowrap; }
+.eco-nav { gap: .35rem 1rem; }
+.eco-nav-publica a[aria-current="page"] { color: #174a36; box-shadow: inset 0 -2px #297a54; }
+.eco-icono { width: 18px; height: 18px; flex: none; vertical-align: middle; }
+.eco-menu-boton { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--borde-eco); border-radius: 8px; padding: 8px; cursor: pointer; }
+.eco-public-header .eco-menu-boton { display: none; }
+.eco-privado-barra { justify-content: initial; gap: .75rem; }
+.eco-privado-acciones { display: flex; gap: .8rem; margin-inline-start: auto; align-items: center; }
+.eco-privado-acciones summary { border: 1px solid var(--borde-eco); border-radius: 9px; min-height: 36px; padding: 4px 8px; }
+.eco-privado-acciones [data-sin-leer] { font-size: .75rem; border-radius: 1rem; background: #e3efdf; padding: 0 .35rem; }
+.eco-nav-avatar { display: inline-flex; width: 30px; flex: none; }
+.eco-nombre-cuenta { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .83rem; }
+.eco-cuenta { position: relative; }
+.eco-cuenta .eco-card { width: max-content; }
+.eco-cuenta .eco-card a, .eco-cuenta .eco-card button { display: block; padding: .35rem .45rem; }
+.eco-marco { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(.75rem, 2vw, 1.6rem); }
+.eco-marco .eco-main { min-width: 0; width: 100%; padding-top: 1.15rem; }
+.eco-lateral { display: none; background: #fff; border: 1px solid var(--borde-eco); padding: .55rem; margin-top: 1.15rem; border-radius: 13px; }
+.eco-lateral nav { display: grid; gap: .17rem; }
+.eco-lateral a, .eco-lateral button { min-height: 37px; display: flex; width: 100%; gap: .58rem; align-items: center; padding: .45rem .6rem; border-radius: 8px; font-size: .84rem; line-height: 1.25; text-align: left; transition: background .2s; }
+.eco-lateral a[aria-current], .eco-lateral a:hover, .eco-lateral button:hover { background: #e4efe3; color: #174a36; }
+.eco-lateral a[aria-current] { font-weight: 720; }
+.eco-lateral-visible .eco-marco { grid-template-columns: 206px minmax(0, 1fr); }
+.eco-lateral-visible .eco-lateral { display: block; position: sticky; top: .7rem; }
+.eco-panel-header { padding: 0 0 .7rem; margin: 0; border: none; background: none; }
+.eco-panel-header h1, .eco-section-head h1, .eco-hero h1 { font-size: clamp(1.65rem, 3.3vw, 2.6rem); line-height: 1.12; letter-spacing: -.035em; }
+.eco-card { border: 1px solid var(--borde-eco); box-shadow: 0 3px 10px #18362a09; border-radius: 12px; padding: .95rem; }
+.eco-button, .eco-button-secondary, .eco-nav a.eco-button { inline-size: fit-content; min-height: 36px; padding: .35rem .78rem; font-size: .845rem; border-radius: 8px; line-height: 1.25; transition: background .2s, box-shadow .2s; }
+.eco-button-secondary { border: 1px solid #bdd3c1; color: #174a36; background: #fff; }
+.eco-button:hover, .eco-button-secondary:hover { box-shadow: 0 3px 8px #18362a23; }
+.eco-access { max-width: 860px; margin-inline: auto; align-items: center; }
+.eco-access-hero { min-height: 0; border-radius: 16px; background: #e6efe0; }
+.eco-access-hero .eco-brand { margin-bottom: .8rem; }
+.eco-access-fields { gap: .25rem; }
+.eco-access-fields input { min-height: 36px; }
+.eco-access-card > a { display: inline-block; margin: .6rem .6rem 0 0; font-size: .85rem; }
+.eco-inicio { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; padding: clamp(1.25rem,4vw,3.5rem); background: #e6efe0; color: #18362a; min-height: 0; border-radius: 20px; }
+.eco-inicio h1 { font-size: clamp(2rem,4.3vw,4rem); max-width: 13ch; }
+.eco-inicio p, .eco-access-hero, .eco-access-hero p { color: #18362a; }
+.eco-inicio::after, .eco-access-hero::after { display: none; }
+.eco-inicio p { max-width: 46ch; }
+.eco-inicio .eco-button { background: #174a36; color: #fff; }
+.eco-inicio .eco-inicio-link { color: #174a36; }
+.eco-inicio-img { width: 100%; max-height: 330px; object-fit: contain; }
+.eco-ilustracion { width: 82px; max-height: 72px; object-fit: contain; margin-bottom: .45rem; }
+.eco-access-hero .eco-ilustracion { width: min(100%,230px); max-height: 160px; margin: .7rem auto 0; }
+.eco-bienvenida.eco-card { display: flex; flex-direction: row; gap: 1rem; justify-content: space-between; align-items: center; text-align: left; background: #eaf1e5; margin-bottom: .9rem; }
+.eco-bienvenida h2 { font-size: clamp(1.1rem,2vw,1.6rem); }
+.eco-bienvenida .eco-personaje { width: 88px; flex: none; }
+.eco-bienvenida-figuras { display:flex; align-items: center; gap: .4rem; }
+.eco-bienvenida a { margin-top: .45rem; }
+.eco-indicadores { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: .55rem; }
+.eco-indicadores .eco-card { padding: .72rem; }
+.eco-stats dd { font-size: 1.5rem; }
+.eco-chart-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, 265px),1fr)); gap: .7rem; }
+.eco-chart h2 { font-size: .95rem; }
+.eco-tabla { max-width: 100%; overflow-x: auto; }
+.eco-tabla th, .eco-tabla td { padding: .48rem .6rem; font-size: .84rem; }
+.eco-estado { font-size: .77rem; padding: .12rem .45rem; }
+.eco-filtros-f8 { padding: .7rem; gap: .55rem; }
+.eco-filtros-f8 input, .eco-filtros-f8 select, .eco-form input:not([type=checkbox]), .eco-form select { min-height: 36px; padding-block: .35rem; }
+.eco-privado .eco-form { max-width: 900px; }
+.eco-avisos > .eco-card { box-shadow: 0 8px 26px #18362a26; }
+.eco-avisos-lista { display: grid; gap: .45rem; margin-block: .8rem; }
+.eco-aviso-item { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .65rem; align-items: center; padding: .55rem .7rem; border: 1px solid var(--borde-eco); border-radius: 9px; background: #fff; }
+.eco-aviso-item[data-nuevo] { background: #eaf4e8; border-color: #b9d7ba; }
+.eco-aviso-item time { display: block; font-size: .8rem; color: #48675a; }
+.eco-aviso-filtros { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.eco-aviso-filtros select { border:1px solid var(--borde-eco); border-radius:8px; padding:.25rem .45rem; }
+.eco-vacio { display:flex; flex-direction:row; align-items:center; gap:.65rem; }
+.eco-vacio .eco-ilustracion { flex:none; margin:0; }
+.eco-body :focus-visible { outline: 2px solid #297a54; outline-offset: 3px; }
+.eco-personaje [hidden] { display: none; }
+.eco-avatar-fondo { fill: #e7efdc; }
+.eco-personaje[data-fondo="arena"] .eco-avatar-fondo { fill: #f5e8ce; }
+.eco-personaje[data-fondo="cielo"] .eco-avatar-fondo { fill: #dcecf3; }
+.eco-personaje[data-fondo="lavanda"] .eco-avatar-fondo { fill: #ece3f3; }
+.eco-personaje[data-color="calido"] [data-animal] { filter: sepia(.34) saturate(1.2); }
+.eco-personaje[data-color="frio"] [data-animal] { filter: hue-rotate(22deg) saturate(.85); }
+.eco-personaje-editor { grid-template-columns: minmax(190px, .8fr) minmax(0, 1.6fr); gap: 1rem; }
+.eco-personaje-preview { position: sticky; top: .8rem; align-self: start; }
+.eco-personaje-preview .eco-personaje { width: min(100%, 300px); margin: .6rem auto 0; }
+.eco-personaje-ajustes { display: grid; gap: .85rem; }
+.eco-personaje-ajustes legend { font-weight: 740; margin-bottom: .4rem; }
+.eco-especies { display: grid; grid-template-columns: repeat(auto-fit,minmax(67px,1fr)); gap: .35rem; }
+.eco-especies label { position: relative; display: grid; justify-items: center; cursor: pointer; padding: .2rem; font-size: .77rem; border: 1px solid var(--borde-eco); border-radius: 8px; }
+.eco-especies label:has(:checked) { border-color: #297a54; background: #eaf1e5; font-weight: 700; }
+.eco-especies label input { width: 1px; height: 1px; position: absolute; opacity: 0; }
+.eco-especies label:focus-within { outline: 2px solid #297a54; }
+.eco-especies .eco-personaje { width: 50px; }
+.eco-personaje-colores { display: flex; flex-wrap: wrap; gap: .6rem; }
+.eco-personaje-colores label { display: grid; gap: .3rem; }
+.eco-personaje-colores select { border: 1px solid var(--borde-eco); border-radius: 8px; padding: .3rem .45rem; }
+.eco-accesorios { display: flex; gap: .35rem; flex-wrap: wrap; }
+.eco-accesorios label { font-size: .82rem; border: 1px solid var(--borde-eco); border-radius: 8px; padding: .35rem .45rem; }
+.eco-accesorios label:has(:checked) { background: #eaf1e5; }
+.eco-accesorios input { accent-color: #174a36; margin-inline-end: .3rem; }
+@media (max-width: 960px) {
+    .eco-lateral-visible .eco-marco { grid-template-columns: minmax(0, 1fr); }
+    .eco-lateral-visible .eco-lateral { position: static; margin-bottom: -.6rem; }
+    .eco-lateral nav { grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); }
+}
+@media (max-width: 768px) {
+    .eco-shell { width: min(calc(100% - 28px),1380px); }
+    .eco-public-header .eco-menu-boton { display: inline-flex; }
+    .eco-public-header .eco-header-inner { flex-wrap: wrap; }
+    .eco-nav-publica { display: none; }
+    .eco-publico-visible .eco-nav-publica { display: flex; width: 100%; flex-wrap: wrap; padding-bottom: .5rem; }
+    .eco-button, .eco-button-secondary, .eco-menu-boton { min-height: 40px; }
+    .eco-form .eco-lote-acciones .eco-button { flex: 0 1 auto; }
+    .eco-access, .eco-inicio { grid-template-columns: minmax(0,1fr); }
+    .eco-personaje-editor { grid-template-columns: minmax(0,1fr); }
+    .eco-personaje-preview { position: static; }
+    .eco-personaje-preview .eco-personaje { max-height: 180px; }
+    .eco-inicio-img { max-height: 205px; }
+    .eco-nombre-cuenta { max-width: 11ch; }
+}
+@media (max-width: 425px) {
+    .eco-bienvenida-figuras img { display: none; }
+    .eco-privado-acciones { gap: .3rem; }
+    .eco-privado-barra { gap: .4rem; }
+    .eco-privado-barra .eco-brand { gap: .3rem; font-size: 1.2rem; }
+    .eco-avisos > .eco-card { inset-inline-end: 0; }
+    .eco-aviso-item { grid-template-columns: auto minmax(0,1fr); }
+    .eco-aviso-item form { grid-column: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .eco-bienvenida, .eco-aviso-item, .eco-cuenta[open] .eco-card { animation: eco-aparecer 260ms ease-out both; }
+    @keyframes eco-aparecer { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+    .eco-body *, .eco-body *::before, .eco-body *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

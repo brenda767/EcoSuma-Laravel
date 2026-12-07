@@ -1,0 +1,19 @@
+.eco-mapas {
+    width: 100%;
+    margin-block: 1rem;
+    display: grid;
+    gap: .65rem;
+    justify-items: start;
+}
+.eco-mapa-lienzo {
+    width: 100%;
+    height: clamp(17rem, 48vh, 31rem);
+    border: 1px solid var(--eco-borde, #dce5d9);
+    border-radius: .7rem;
+    background: #dce8dc;
+    isolation: isolate;
+    z-index: 0;
+}
+.eco-mapa-lienzo[hidden] { display: none; }
+.eco-mapa-pendiente .eco-mapa-lienzo[hidden] { display: block; }
+.eco-mapa-lienzo .leaflet-popup-content p { margin-block: .35rem; }

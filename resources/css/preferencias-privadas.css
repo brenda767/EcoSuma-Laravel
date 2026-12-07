@@ -1,0 +1,87 @@
+.eco-filtros-tablero.eco-periodo-dashboard { display:flex; align-items:end; flex-wrap:wrap; gap:.6rem .85rem; padding:.85rem 1rem; }
+.eco-filtros-tablero > label,.eco-filtros-tablero > .eco-selector-campo { flex:1 1 9rem; min-width:0; }
+.eco-filtros-tablero > .eco-selector-campo:has([name=centro_id]) { flex:1.45 1 12rem; }
+.eco-filtros-tablero > .eco-selector-campo:has([name=periodo]) { flex:1 1 11rem; }
+.eco-filtros-tablero label { display:grid; gap:.35rem; }
+.eco-filtros-tablero label[hidden] { display:none; }
+.eco-filtros-tablero .eco-selector-campo label { display:block; margin-bottom:.35rem; }
+.eco-filtros-tablero label span { display:flex; align-items:center; gap:.4rem; }
+.eco-filtros-tablero label input { min-height:2.65rem; width:100%; }
+.eco-filtros-tablero .eco-filtros-actions { display:flex; margin:0; padding:0; border:0; align-items:end; }
+.eco-filtros-tablero.eco-periodo-dashboard .eco-filtros-actions .eco-button { min-height:2.65rem; }
+.eco-chart-grid-tablero { align-items:stretch; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+@media(min-width:1120px) { .eco-chart-grid-tablero { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.eco-dashboard-graficas .eco-chart-grid-tablero .eco-chart { grid-column:auto; min-height:13rem; display:flex; flex-direction:column; padding:1rem; }
+.eco-chart-grid-tablero .eco-chart h2 { margin-bottom:.4rem; }
+.eco-chart-grid-tablero .eco-grafica-lineal { flex:1; max-height:15rem; }
+.eco-grafica-lineal text { fill:currentColor; font-size:11px; }
+.eco-grafica-lineal .eco-punto-interactivo { fill:transparent; cursor:pointer; }
+.eco-grafica-lineal g:is(:hover,:focus,[aria-pressed=true]) circle:last-child { stroke:currentColor; stroke-width:2.5; fill:var(--eco-tarjeta,#fff); }
+.eco-chart-grid-tablero .eco-chart-output { margin-top:auto; font-size:.86em; line-height:1.4; color:inherit; }
+.eco-grafica-vacia { display:grid; justify-items:center; align-content:center; width:100%; flex:1; text-align:center; gap:.45rem; opacity:.85; }
+.eco-grafica-vacia .eco-icono { width:1.8rem; height:1.8rem; }
+.eco-chart-grid-tablero .eco-barras-agrupadas { grid-template-columns:repeat(auto-fit,minmax(min(100%,3.2rem),1fr)); }
+.eco-chart-grid-tablero .eco-barras-agrupadas li > div { height:3.2rem; }
+.eco-chart-grid-tablero .eco-barras-agrupadas li small { font-size:.66rem; }
+.eco-chart-grid-tablero .eco-barras-agrupadas button:first-child { background:var(--eco-acento-visible,#297a54); }
+.eco-chart-grid-tablero .eco-leyenda-agrupada span:first-child::before { background:var(--eco-acento-visible,#297a54); }
+.eco-chart-grid-tablero .eco-pastel { width:min(7.5rem,60%); }
+.eco-config.eco-preferencias-form { width:100%; max-width:unset; }
+.eco-preferencias-10k { width:100%; gap:.8rem; }
+.eco-preferencias-10k .eco-preferencia { min-width:0; padding:.85rem; }
+.eco-preferencias-10k .eco-preferencia-tema { grid-column:1/-1; }
+.eco-preferencias-10k .eco-opciones-segmentadas { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr)); gap:.55rem; }
+.eco-preferencias-10k .eco-opciones-segmentadas label { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:.45rem; min-width:0; }
+.eco-preferencias-10k .eco-opciones-segmentadas label:has(> span:nth-of-type(2)) { position:relative; grid-template-columns:minmax(0,1fr); }
+.eco-preferencias-10k .eco-opciones-segmentadas label:has(> span:nth-of-type(2)) > input { position:absolute; inset-block-start:.55rem; inset-inline-end:.55rem; z-index:1; }
+.eco-preferencias-10k .eco-opciones-segmentadas label > span:nth-of-type(2) { overflow-wrap:break-word; }
+.eco-preferencias-10k .eco-opciones-segmentadas label:has(:checked) { border-color:var(--eco-acento-visible,#297a54); box-shadow:inset 0 0 0 1px var(--eco-acento-visible,#297a54); }
+.eco-preferencias-10k .eco-opciones-segmentadas label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:2px; }
+.eco-tema-diagrama { --mini-fondo:#e9efe7; --mini-panel:#fefefd; --mini-tinta:#24563c; display:grid; grid-template-columns:1fr 3fr; grid-template-rows:auto 1fr; gap:.25rem; min-height:4.4rem; padding:.35rem; border-radius:.5rem; background:var(--mini-fondo); color:var(--mini-tinta); }
+.eco-tema-diagrama[data-muestra=oscuro] { --mini-fondo:#1a2328; --mini-panel:#2c3939; --mini-tinta:#a8d4aa; }
+.eco-tema-diagrama[data-muestra=auto] { background:linear-gradient(105deg,#e9efe7 48%,#1a2328 49%); }
+.eco-tema-encabezado,.eco-tema-lateral,.eco-tema-panel { background:var(--mini-panel); padding:.25rem; border-radius:.24rem; }
+.eco-tema-encabezado { grid-column:1/-1; display:flex; align-items:center; gap:.35rem; }
+.eco-tema-encabezado .eco-icono { width:.9rem; height:.9rem; }
+.eco-tema-lateral { display:grid; gap:.2rem; }
+.eco-tema-panel { display:grid; grid-template-columns:repeat(3,1fr); gap:.25rem; }
+.eco-tema-diagrama i { display:block; background:currentColor; border-radius:.2rem; min-width:0; opacity:.3; min-height:.15rem; }
+.eco-tema-encabezado i { width:2rem; }
+.eco-tema-panel b { grid-column:1/3; background:currentColor; border-radius:.2rem; min-height:.25rem; }
+.eco-acento-diagrama,.eco-letra-diagrama,.eco-contraste-diagrama,.eco-movimiento-diagrama,.eco-enfoque-diagrama { min-height:2.75rem; display:flex; align-items:center; justify-content:center; gap:.35rem; border-radius:.45rem; }
+.eco-acento-diagrama { --muestra-acento:#245c42; color:var(--muestra-acento); background:#edf4e9; }
+.eco-acento-diagrama[data-muestra=bosque] { --muestra-acento:#24533a; }
+.eco-acento-diagrama[data-muestra=azul] { --muestra-acento:#28576c; }
+.eco-acento-diagrama[data-muestra=lavanda] { --muestra-acento:#624986; }
+.eco-acento-diagrama[data-muestra=terracota] { --muestra-acento:#8b4735; }
+.eco-acento-diagrama i { width:45%; height:.65rem; background:currentColor; border-radius:.3rem; }
+.eco-acento-diagrama b { text-decoration:underline; }
+.eco-letra-diagrama { font-weight:750; }
+.eco-letra-diagrama[data-muestra=pequena] { font-size:1em; }
+.eco-letra-diagrama[data-muestra=normal] { font-size:1.25em; }
+.eco-letra-diagrama[data-muestra=grande] { font-size:1.55em; }
+.eco-letra-diagrama[data-muestra=extra] { font-size:1.9em; }
+.eco-contraste-diagrama { background:#edf4e9; color:#234434; font-weight:750; }
+.eco-contraste-diagrama[data-muestra=alto] { background:#13231c; color:#fff; }
+.eco-movimiento-diagrama i { width:.35rem; height:.35rem; border-radius:50%; background:currentColor; opacity:.42; }
+.eco-movimiento-diagrama[data-muestra=no] i { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+    html:not([data-movimiento=no],[data-movimiento=reducido]) label:has(:checked) .eco-movimiento-diagrama[data-muestra=normal] i { animation:eco-muestra-ritmo .6s ease-in-out 2 alternate; }
+    html:not([data-movimiento=no],[data-movimiento=reducido]) label:has(:checked) .eco-movimiento-diagrama[data-muestra=normal] i:nth-of-type(2) { animation-delay:.12s; }
+}
+@keyframes eco-muestra-ritmo { to { transform:translateY(-.25rem); opacity:1; } }
+.eco-enfoque-diagrama { margin:.25rem; min-height:2.25rem; outline:1px solid currentColor; outline-offset:2px; }
+.eco-enfoque-diagrama[data-muestra=reforzado] { outline-width:3px; }
+.eco-preferencia-previa { grid-column:1/-1; }
+.eco-previa-interfaz { display:grid; grid-template-columns:minmax(5rem,1fr) minmax(0,3fr); width:100%; border:1px solid var(--eco-borde,#d2ded4); border-radius:.65rem; }
+.eco-previa-interfaz :is(aside,div) { padding:.75rem; }
+.eco-previa-interfaz aside { border-inline-end:1px solid var(--eco-borde,#d2ded4); background:var(--eco-secundaria,#e9f2e5); }
+.eco-previa-interfaz aside span { color:var(--eco-acento-visible,#174b35); font-weight:700; }
+.eco-previa-interfaz aside .eco-icono { width:1em; height:1em; vertical-align:middle; }
+.eco-previa-enlace { color:var(--eco-acento-visible,#174b35); text-decoration:underline; margin-inline-start:.6rem; }
+.eco-previa-interfaz p { margin:.3rem 0 .55rem; }
+@media(max-width:480px) {
+    .eco-filtros-tablero > label,.eco-filtros-tablero > .eco-selector-campo { flex-basis:100%; }
+    .eco-previa-interfaz { grid-template-columns:1fr; }
+    .eco-previa-interfaz aside { border-inline-end:0; }
+}

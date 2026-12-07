@@ -1,33 +1,38 @@
+@php
+    $personal = auth()->user();
+    $privado = $personal?->activo && ! $personal->password_pending && ($personal->rol->value === 'ADMINISTRADOR'
+        || ($personal->rol->value === 'ACOPIO' && $personal->centro?->activo));
+    $panelPersonal = $privado ? 'panel.'.strtolower($personal->rol->value) : null;
+@endphp
 <!doctype html>
-<html lang="es">
+<html lang="es" @if($privado) @foreach($personal->preferencias ?? [] as $clave => $valor) data-{{ $clave }}="{{ $valor }}" @endforeach @else data-tema="auto" @endif>
 <head>
     <meta charset="utf-8">
+    @if($privado)<meta name="csrf-token" content="{{ csrf_token() }}">@endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titulo') · EcoSuma Web</title>
-    @vite('resources/css/app.css')
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('imagenes/mascota-ecosuma.png') }}">
+    @if($privado || ! request()->routeIs('inicio','materiales.index','materiales.show','centros.index','centros.show','actividades'))
+        <meta name="robots" content="noindex, nofollow">
+    @elseif(trim($__env->yieldContent('descripcion')) !== '')
+        <meta name="description" content="@yield('descripcion')">
+        <meta property="og:title" content="@yield('titulo') · EcoSuma Web">
+        <meta property="og:description" content="@yield('descripcion')">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="es_MX">
+    @endif
+    @vite($privado ? ['resources/css/app.css', 'resources/js/app.js', 'resources/js/privado.js'] : ['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="eco-body">
+<body class="eco-body {{ $privado ? 'eco-privado' : 'eco-publico' }}">
     <a class="eco-skip" href="#contenido">Saltar al contenido</a>
-    <header class="eco-header">
-        <div class="eco-shell eco-header-inner">
-            <a class="eco-brand" href="{{ route('materiales.index') }}"><span class="eco-mark" aria-hidden="true"></span>EcoSuma</a>
-            <nav class="eco-nav" aria-label="Navegación principal">
-                <a href="{{ route('materiales.index') }}" @if(($seccion ?? null) === 'materiales') aria-current="true" @endif>Materiales</a>
-                <a href="{{ route('centros.index') }}" @if(($seccion ?? null) === 'centros') aria-current="true" @endif>Centros de acopio</a>
-                @auth
-                    <a href="{{ route('panel.'.strtolower(auth()->user()->rol->value)) }}">Mi panel</a>
-                    <form method="post" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit">Cerrar sesión</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" @if(request()->routeIs('login', 'login.iniciar')) aria-current="page" @endif>Iniciar sesión</a>
-                @endauth
-            </nav>
-        </div>
-    </header>
-    <main id="contenido" class="eco-shell eco-main">
-        @yield('contenido')
-    </main>
+    @include($privado ? 'navegacion.privada' : 'navegacion.publica')
+    <div class="eco-shell {{ $privado ? 'eco-marco' : '' }}">
+        @if($privado) @include('navegacion.lateral') @endif
+        <main id="contenido" class="eco-main" tabindex="-1">
+            @yield('contenido')
+        </main>
+    </div>
+    <footer class="eco-shell eco-pie"><span class="eco-brand">@include('navegacion.marca')</span>
+    </footer>
 </body>
 </html>

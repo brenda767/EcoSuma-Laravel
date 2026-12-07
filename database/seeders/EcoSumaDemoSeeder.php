@@ -33,7 +33,8 @@ class EcoSumaDemoSeeder extends Seeder
                     'latitud' => 20.0833, 'longitud' => -98.3667,
                 ]);
                 foreach (['Papel' => 8, 'PET' => 14, 'Aluminio' => 20] as $nombre => $tasa) {
-                    Material::query()->firstOrCreate(['nombre' => $nombre], ['categoria' => 'Demostración', 'puntos_por_kg' => $tasa]);
+                    $material = Material::query()->firstOrCreate(['nombre' => $nombre], ['categoria' => 'Demostración', 'puntos_por_kg' => $tasa]);
+                    $centro->materiales()->syncWithoutDetaching([$material->id]);
                 }
                 Beneficio::query()->firstOrCreate(['nombre' => 'Taller de huerto · Demostración'], [
                     'descripcion' => 'Cupo ficticio para practicar el canje.', 'puntos' => 25, 'stock' => 10,
@@ -44,7 +45,9 @@ class EcoSumaDemoSeeder extends Seeder
                     $clave = Str::password(24);
                     $persona = new User(['name' => $rol->value.' · Demostración', 'email' => $correo, 'password' => $clave]);
                     $persona->forceFill(['rol' => $rol, 'centro_id' => $rol === RolEcoSuma::Acopio ? $centro->id : null])->save();
-                    $accesos[] = $correo.' | '.$clave;
+                    if ($rol !== RolEcoSuma::Ciudadano) {
+                        $accesos[] = $correo.' | '.$clave;
+                    }
                 }
 
                 $handle = @fopen($archivo, 'xb');

@@ -1,5 +1,6 @@
 @extends('catalogo.layout')
 @section('titulo', 'Materiales reciclables')
+@section('descripcion', 'Consulta materiales reciclables, unidades de recepción, EcoPuntos y centros de acopio que reciben cada material.')
 @section('contenido')
     <section class="eco-hero">
         <h1>Materiales reciclables</h1>
@@ -11,15 +12,7 @@
     </div>
     <div class="eco-grid">
         @forelse($materiales as $material)
-            <article class="eco-card">
-                <span class="eco-card-symbol" aria-hidden="true">♻</span>
-                <h3>{{ $material->nombre }}</h3>
-                @if($material->categoria !== '' && $material->categoria !== 'Sin categoría')
-                    <p>{{ $material->categoria }}</p>
-                @endif
-                <strong class="eco-puntos">Tasa de EcoPuntos · {{ $material->puntosPorKg }}</strong>
-                <a class="eco-card-link" href="{{ route('materiales.show', $material->id) }}">Ver detalle <span aria-hidden="true">→</span><span class="sr-only"> de {{ $material->nombre }}</span></a>
-            </article>
+            @include('catalogo.materiales.tarjeta')
         @empty
             <p class="eco-notice">Por ahora no hay materiales disponibles.</p>
         @endforelse

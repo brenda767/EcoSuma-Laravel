@@ -9,7 +9,12 @@ class Reciclaje extends Model
 {
     protected $table = 'reciclajes';
     protected $guarded = ['id'];
-    protected $casts = ['gramos' => 'integer', 'tasa_por_kg' => 'integer', 'puntos' => 'integer', 'resuelto_en' => 'datetime'];
+    protected $casts = ['gramos' => 'integer', 'piezas' => 'integer', 'tasa_por_kg' => 'integer', 'tasa_por_pieza' => 'integer', 'puntos' => 'integer', 'resuelto_en' => 'datetime'];
+
+    public function cantidad(): float|int
+    {
+        return $this->unidad === 'pieza' ? $this->piezas : $this->gramos / 1000;
+    }
 
     public function ciudadano(): BelongsTo
     {

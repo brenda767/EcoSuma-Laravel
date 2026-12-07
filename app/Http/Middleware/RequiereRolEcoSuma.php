@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final readonly class RequiereRolEcoSuma
 {
-    public function handle(Request $request, Closure $next, string $rol): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $identidad = $request->user();
 
@@ -18,7 +18,7 @@ final readonly class RequiereRolEcoSuma
             return redirect()->route('login');
         }
 
-        abort_unless($identidad->activo && $identidad->rol === RolEcoSuma::from($rol), 403);
+        abort_unless($identidad->activo && ! $identidad->password_pending && in_array($identidad->rol->value, $roles, true), 403);
         abort_if($identidad->rol === RolEcoSuma::Acopio && ! $identidad->centro?->activo, 403);
 
         $response = $next($request);

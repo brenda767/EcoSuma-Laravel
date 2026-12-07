@@ -1,100 +1,74 @@
 @extends('catalogo.layout')
 @section('titulo', $seccion === 'resumen' ? $titulo : $menu[$seccion])
 @section('contenido')
-    <div class="eco-dashboard">
-        <aside class="eco-sidebar">
-            <strong>{{ $titulo }}</strong>
-            <p>{{ $actor->name }}</p>
-            @if($actor->centro)<p>{{ $actor->centro->nombre }}</p>@endif
-            <nav aria-label="Navegación del panel">
-                @foreach($menu as $clave => $etiqueta)
-                    <a href="{{ route($rutaPanel, $clave === 'resumen' ? [] : ['seccion' => $clave]) }}" @if($clave === $seccion) aria-current="page" @endif>{{ $etiqueta }}</a>
-                @endforeach
-            </nav>
-        </aside>
-        <section class="eco-dashboard-content" aria-labelledby="titulo-panel">
-            <header class="eco-hero eco-dashboard-header">
-                <h1 id="titulo-panel">{{ $seccion === 'resumen' ? $titulo : $menu[$seccion] }}</h1>
-                @if($seccion === 'resumen')<p>Hola, {{ $actor->name }}.</p>@endif
+    <section class="eco-dashboard-content" aria-labelledby="titulo-panel">
+            <header class="eco-panel-header">
+                <h1 id="titulo-panel">{{ $modo ? ($acopio ? 'Consultas generales' : 'Reportes y consultas') : ($seccion === 'resumen' ? $titulo : $menu[$seccion]) }}</h1>
+                @if($modo)
+                    <p>Explora los resultados por período y criterios de la consulta.</p>
+                @endif
+                @if($acopio)<p>{{ $actor->centro->codigo_publico }} · {{ \App\Support\PresentacionEcoSuma::texto($actor->centro->nombre) }}</p>@endif
             </header>
-            @if(session('mensaje'))<p class="eco-notice eco-panel-notice" role="status">{{ session('mensaje') }}</p>@endif
+            @if(session('mensaje'))<div class="eco-notice eco-panel-notice eco-respuesta" role="status">
+                @include('perfil.personaje',['preferencias'=>$actor->ecopersonaje ?? [],'vistaPrevia'=>false,'animo'=>'alegre'])
+                <p>{{ session('mensaje') }}</p></div>@endif
             @if($errors->any())
-                <ul class="eco-notice eco-validation eco-panel-notice" role="alert">
-                    @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-                </ul>
+                <div class="eco-notice eco-validation eco-respuesta" role="alert">
+                    @include('perfil.personaje',['preferencias'=>$actor->ecopersonaje ?? [],'vistaPrevia'=>false,'animo'=>'preocupado'])
+                    <div><strong>Revisa la información ingresada</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+                </div>
             @endif
 
-            @if(in_array($seccion, ['resumen', 'reportes'], true))
-                <dl class="eco-grid eco-indicadores">
-                    <div class="eco-card"><dt>Entregas</dt><dd>{{ $resumen['entregas'] }}</dd></div>
-                    <div class="eco-card"><dt>Kilogramos validados</dt><dd>{{ number_format($resumen['kilos'], 2) }} <small>kg</small></dd></div>
-                    @if($saldo !== null)
-                        <div class="eco-card"><dt>EcoPuntos disponibles</dt><dd>{{ $saldo }}</dd></div>
-                    @else
-                        <div class="eco-card"><dt>Entregas pendientes</dt><dd>{{ $resumen['pendientes'] }}</dd></div>
-                    @endif
-                </dl>
-            @endif
-
-            @if(in_array($seccion, ['reciclajes', 'consultas', 'reportes'], true))
-                <form class="eco-form eco-filtros" action="{{ route($rutaPanel, $seccion) }}" method="get">
-                    <label>Material o centro<input type="search" name="q" maxlength="80" value="{{ $filtros['q'] ?? '' }}"></label>
-                    <label>Estado<select name="estado"><option value="">Todos</option>
-                        @foreach(['Pendiente','Validado','Rechazado'] as $estado)<option @selected(($filtros['estado'] ?? '') === $estado)>{{ $estado }}</option>@endforeach
-                    </select></label>
-                    <button class="eco-button" type="submit">Filtrar</button>
-                </form>
-            @endif
-
-            @switch($seccion)
-                @case('resumen')
-                @case('consultas')
-                @case('reciclajes')
-                    @include('paneles.reciclajes')
-                    @break
-                @case('usuarios')
-                    @include('paneles.usuarios')
-                    @break
-                @case('beneficios')
-                    <div class="eco-grid">
-                        @forelse($filas as $beneficio)
-                            <article class="eco-card">
-                                <h2>{{ $beneficio->nombre }}</h2><p>{{ $beneficio->descripcion }}</p>
-                                <strong class="eco-puntos">{{ $beneficio->puntos }} EcoPuntos</strong>
-                                <p>{{ $beneficio->stock }} disponibles</p>
-                                <form method="post" action="{{ route('panel.canjear') }}">
-                                    @csrf
-                                    <input type="hidden" name="beneficio" value="{{ $beneficio->id }}">
-                                    <input type="hidden" name="solicitud" value="{{ Illuminate\Support\Str::uuid() }}">
-                                    <button class="eco-button" @disabled($beneficio->stock === 0 || $saldo < $beneficio->puntos)>Canjear</button>
-                                </form>
-                            </article>
-                        @empty
-                            <p class="eco-notice">No hay beneficios disponibles.</p>
-                        @endforelse
-                    </div>
-                    @break
-                @case('ecopuntos')
-                    <dl class="eco-grid eco-indicadores"><div class="eco-card"><dt>EcoPuntos disponibles</dt><dd>{{ $saldo }}</dd></div></dl>
-                    @include('paneles.tabla', ['encabezados' => ['Concepto', 'EcoPuntos', 'Fecha'], 'registros' => $filas->map(fn ($m) => [
-                        $m->reciclaje ? 'Entrega · '.$m->reciclaje->material->nombre : 'Canje · '.$m->canje?->beneficio->nombre,
-                        $m->puntos > 0 ? '+'.$m->puntos : $m->puntos, $m->created_at->toDateString(),
-                    ])])
-                    @break
-                @case('canjes')
-                    @include('paneles.tabla', ['encabezados' => ['Folio', 'Beneficio', 'EcoPuntos usados', 'Fecha'], 'registros' => $filas->map(fn ($c) => [
-                        '#'.$c->id, $c->beneficio->nombre, $c->puntos, $c->created_at->toDateString(),
-                    ])])
-                    @break
-                @case('reportes')
-                    @include('paneles.tabla', ['encabezados' => ['Centro', 'Entregas', 'Kilogramos validados'], 'registros' => $filas->map(fn ($r) => [
-                        $r->centro->nombre, $r->total, number_format($r->total_gramos / 1000, 3),
-                    ])])
-                    @break
-            @endswitch
-            @if($filas instanceof Illuminate\Contracts\Pagination\Paginator)
-                <div class="eco-pagination">{{ $filas->links() }}</div>
-            @endif
-        </section>
+            @if($seccion === 'resumen')
+                <div class="eco-bienvenida eco-card">
+    <div><h2>Hola, {{ \App\Support\PresentacionEcoSuma::texto($actor->name) }}</h2>
+        @if($acopio)<p>{{ $indicadores['Entregas pendientes'] }} entregas pendientes en tu centro.</p>
+            <a class="eco-button-secondary" href="{{ route('panel.acopio', 'reciclajes') }}">Abrir entregas</a>
+        @else<p>Consulta el impacto de EcoSuma en el período seleccionado.</p>@endif
     </div>
+    <div class="eco-bienvenida-figuras">
+        <div class="eco-marca-panel">@include('navegacion.marca')</div>
+        @include('perfil.personaje', ['preferencias' => $actor->ecopersonaje ?? [], 'vistaPrevia' => false,'animo'=>'saludo'])
+    </div>
+</div>
+@include('paneles.dashboard')
+            @elseif($acopio && $seccion === 'materiales')
+                @include('paneles.aceptacion')
+            @else
+                @if(!$modo && $seccion === 'usuarios' && !$acopio) @include('paneles.usuarios') @endif
+                @if(!$modo && $seccion === 'usuarios' && $acopio)<a class="eco-button" href="{{ route('gestion.ciudadanos.nuevo') }}">Registrar ciudadano</a>@endif
+                @if(!$modo && $seccion === 'centros' && !$acopio)<div class="eco-acciones eco-operaciones-centros"><a class="eco-button" href="{{ route('gestion.centros.nuevo') }}">Registrar centro</a><a class="eco-button-secondary" href="{{ route('panel.administrador', ['seccion'=>'reportes-y-consultas','tipo'=>'centros']) }}">Consultar reportes de centros</a></div>@endif
+                @if(!$modo && in_array($seccion, ['talleres','campanas','beneficios'], true) && !$acopio)<a class="eco-button" href="{{ route('programas.editar', $seccion) }}">Crear {{ ['talleres'=>'taller','campanas'=>'campaña','beneficios'=>'beneficio'][$seccion] }}</a>@endif
+                @if($acopio && !$modo && $seccion === 'reciclajes') @include('paneles.form-entrega') @endif
+                @if(!$acopio && !$modo && $seccion === 'canjes') @include('paneles.form-canje') @endif
+                @if($acopio && $seccion === 'centros') @include('paneles.mi-centro') @endif
+                @if(!$acopio || $seccion !== 'centros' || request('pestana') === 'otros')
+                    @if($modo || ($seccion === 'reportes' || ($acopio && $seccion === 'centros'))) @include('paneles.filtros') @endif
+                    @if(!empty($totalesConsulta))
+                        <p class="eco-periodo">{{ $filas->total() }} resultados encontrados
+                            @if(!empty($filtros['desde']) || !empty($filtros['hasta'])) · Período {{ $filtros['desde'] ?? 'desde el inicio' }} a {{ $filtros['hasta'] ?? 'la fecha disponible' }}@endif
+                        </p>
+                        <dl class="eco-grid eco-indicadores eco-stats">
+                            @foreach($totalesConsulta as $nombreIndicador => $valor)
+                                <div class="eco-card"><dt>{{ $nombreIndicador }}</dt><dd>{{ $valor }}</dd></div>
+                            @endforeach
+                        </dl>
+                    @endif
+                    @if(!empty($serieConsulta))
+                        @include('paneles.grafica', ['tituloGrafica' => $modo === 'otorgados' ? 'EcoPuntos otorgados por mes' : 'Distribución de resultados', 'serie' => $serieConsulta, 'tipoGrafica' => $modo === 'otorgados' ? 'linea' : 'horizontal'])
+                    @endif
+                    @if($seccion === 'usuarios' && !$modo)
+                        @include('paneles.busqueda-personas')
+                    @elseif(($modo === 'usuarios' ? $resumenCiudadanos->isEmpty() : $filas->isEmpty()) && ($modo || $seccion === 'reportes'))
+                        <div class="eco-card eco-respuesta">@include('perfil.personaje',['preferencias'=>$actor->ecopersonaje ?? [],'vistaPrevia'=>false,'animo'=>'pensativo'])
+                            <p>No encontramos coincidencias. Intenta cambiar tus opciones de búsqueda.</p></div>
+                    @elseif($modo === 'usuarios')
+                        @include('paneles.tabla', ['encabezados' => ['Colonia', 'Ciudadanos registrados'], 'registros' => $resumenCiudadanos, 'filas' => null])
+                    @else
+                        @include('paneles.consultas')
+                    @endif
+                    @unless($seccion === 'usuarios')<div class="eco-pagination">{{ $filas->onEachSide(1)->links('paneles.paginacion') }}</div>@endunless
+                @endif
+            @endif
+    </section>
 @endsection

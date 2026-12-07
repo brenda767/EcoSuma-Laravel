@@ -1,7 +1,6 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
@@ -21,8 +20,6 @@
 .eco-header { background: #fff; border-bottom: 1px solid #dce5d9; }
 .eco-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-block: 1rem; }
 .eco-brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.45rem; font-weight: 780; letter-spacing: -.05em; }
-.eco-mark { display: inline-grid; place-items: center; width: 2.2rem; aspect-ratio: 1; background: #174a36; border-radius: .65rem; }
-.eco-mark::after { content: ''; width: .84rem; height: 1.15rem; background: #d6ef9c; border-radius: 85% 0 85% 0; transform: rotate(20deg); }
 .eco-nav { display: flex; flex-wrap: wrap; gap: .3rem; }
 .eco-nav a { padding: .55rem .8rem; border-radius: .45rem; font-size: .9rem; font-weight: 650; }
 .eco-nav a:hover, .eco-nav a[aria-current] { background: #ebf3df; color: #174a36; }
@@ -136,6 +133,73 @@
 .eco-report-row span { display: flex; justify-content: space-between; gap: .6rem; }
 .eco-report-row meter { width: 100%; height: 1.1rem; accent-color: #417451; }
 
+.eco-inicio { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); align-items: center; gap: 2rem; }
+.eco-inicio h1 { max-width: 13ch; font-size: clamp(2.65rem, 8vw, 5.5rem); }
+.eco-inicio-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1.4rem; }
+.eco-inicio-actions .eco-button { background: #d9f198; color: #173c2a; }
+.eco-inicio-actions .eco-button:hover { background: #ebffc0; }
+.eco-inicio-link { color: #e8f6e5; font-weight: 700; text-decoration: underline; text-underline-offset: .24rem; }
+.eco-sello { display: grid; place-items: center; width: min(100%, 17rem); justify-self: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid #d9f19888; color: #d9f198; background: #204d38; font-size: clamp(3.5rem, 10vw, 7.5rem); }
+.eco-public-section { margin-block: 2rem; }
+.eco-accepted { margin-top: 1.5rem; }
+.eco-dashboard-f8 .eco-sidebar { background: #173b2d; color: #f5f8ef; box-shadow: 0 10px 25px #18362a15; }
+.eco-dashboard-f8 .eco-sidebar > p { color: #d3e8d5; }
+.eco-dashboard-f8 .eco-sidebar nav a { color: #f5f8ef; }
+.eco-dashboard-f8 .eco-sidebar nav a:hover, .eco-dashboard-f8 .eco-sidebar nav a[aria-current] { color: #173b2d; background: #d9f198; }
+.eco-dashboard-f8 .eco-sidebar :focus-visible { outline-color: #d9f198; }
+.eco-panel-header { margin: 0 0 1.1rem; padding-bottom: 1rem; border-bottom: 1px solid #dce5d9; }
+.eco-panel-header h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); line-height: 1.1; font-weight: 800; letter-spacing: -.045em; }
+.eco-panel-header p { color: #475d51; margin-top: .4rem; }
+.eco-stats .eco-card { border-top: .22rem solid #85a976; gap: .65rem; }
+.eco-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.eco-chart { align-items: stretch; }
+.eco-chart-bars { display: grid; gap: .35rem; }
+.eco-chart-bars button { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .28rem .65rem; width: 100%; text-align: left; border-radius: .4rem; padding: .4rem; font-size: .87rem; cursor: pointer; }
+.eco-chart-bars button:hover, .eco-chart-bars button[aria-pressed="true"] { background: #eef4e7; }
+.eco-chart-track { grid-column: 1 / -1; background: #e8efe5; border-radius: 1rem; overflow: hidden; }
+.eco-chart-track span { display: block; height: .55rem; background: #417451; border-radius: 1rem; }
+.eco-chart-output { min-height: 1.3rem; color: #20533c; font-size: .88rem; font-weight: 700; }
+.eco-filtros-f8 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.eco-filtros-f8 label { display: grid; gap: .28rem; font-size: .86rem; font-weight: 650; align-content: start; }
+.eco-filtros-f8 input, .eco-filtros-f8 select { width: 100%; min-width: 0; min-height: 2.6rem; border: 1px solid #a3b5a9; border-radius: .45rem; padding: .45rem; }
+.eco-filtros-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; grid-column: 1 / -1; }
+.eco-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; width: 100%; }
+.eco-checks label { display: flex; align-items: center; gap: .55rem; padding: .6rem; border: 1px solid #dce5d9; border-radius: .45rem; }
+.eco-checks input { accent-color: #174a36; width: 1rem; height: 1rem; }
+.eco-checks small { color: #475d51; display: block; }
+.eco-checks .eco-button { grid-column: 1 / -1; justify-self: start; }
+
+.eco-body { background: #f7f6ef; }
+.eco-personaje { width: 100%; max-width: 18rem; height: auto; }
+.eco-personaje [hidden] { display: none; }
+.eco-nav-avatar { display: grid; place-items: center; }
+.eco-nav-avatar .eco-personaje { width: 2rem; height: 2rem; }
+.eco-personaje-editor { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1rem; }
+.eco-personaje-preview { display: grid; place-items: center; }
+.eco-personaje-editor select, .eco-filtros-f8 textarea { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #9aac9e; border-radius: .45rem; }
+.eco-puntos-info { margin-block: 1.5rem; }
+.eco-filtros-f8 { margin-top: 1rem; }
+.eco-card { transition: box-shadow .2s ease; }
+.eco-card:hover { box-shadow: 0 8px 18px #173b2d16; }
+.eco-button[aria-busy="true"]::after { content: ''; width: .85rem; height: .85rem; margin-left: .5rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: eco-girar .65s linear infinite; }
+@keyframes eco-girar { to { transform: rotate(360deg); } }
+@keyframes eco-entrar { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+    .eco-panel-header, .eco-stats, .eco-personaje-preview { animation: eco-entrar .28s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .eco-card, .eco-button[aria-busy="true"]::after { transition: none; animation: none; }
+}
+@media (max-width: 42rem) {
+    .eco-personaje-editor { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (max-width: 42rem) {
+    .eco-inicio { grid-template-columns: 1fr; }
+    .eco-sello { display: none; }
+    .eco-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 53rem) {
     .eco-dashboard { grid-template-columns: minmax(0, 1fr); }
     .eco-sidebar nav { display: flex; flex-wrap: wrap; }
@@ -150,4 +214,31 @@
 @media (max-width: 36rem) {
     .eco-hero::after { right: -13rem; opacity: .45; }
     .eco-form .eco-button { flex: 1 1 100%; }
+}
+.eco-lote-acciones, [data-coincidencias] { display: flex; flex-wrap: wrap; gap: .5rem; }
+[data-lineas] { display: grid; gap: .75rem; }
+.eco-button.eco-boton-pendiente { background: #f3cd71; color: #3d2c11; }
+.eco-button.eco-boton-rechazo { background: #a82020; color: #fff; }
+.eco-avisos { position: relative; }
+.eco-avisos > .eco-card { position: absolute; z-index: 20; inset-inline-end: 0; width: min(18rem, 80vw); }
+[data-avisos-lista] a { display: block; margin-block: .5rem; white-space: normal; }
+.eco-serie-svg { width: 100%; height: auto; max-height: 9rem; }
+.eco-dona-svg { width: min(100%, 8rem); margin-inline: auto; display: block; }
+.eco-serie-leyenda { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; }
+.eco-serie-leyenda span { display: grid; text-align: center; }
+.eco-serie-svg circle:focus-visible, .eco-dona-svg circle:focus-visible { outline: 2px solid currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+    .eco-serie-svg polyline, .eco-dona-svg { animation: eco-grafica-entrada 420ms ease-out both; }
+    @keyframes eco-grafica-entrada { from { opacity: .35; } to { opacity: 1; } }
+}
+.eco-avisos summary { display: flex; align-items: center; gap: .3rem; cursor: pointer; }
+.eco-composta-pasos article > span { display: inline-grid; place-items: center; margin-bottom: .6rem; width: 2.35rem; height: 2.35rem; border-radius: .65rem; background: #e4f0d8; color: #174a36; font-size: 1.25rem; font-weight: 700; }
+
+/* Correccion Lighthouse H1 */
+:where(h1) {
+    font-size: 2em;
+}
+/* Compatibilidad de encabezados con navegadores */
+:where(h1) {
+    font-size: 2em;
 }

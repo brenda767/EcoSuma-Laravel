@@ -1,0 +1,8 @@
+.eco-material-publico > :is(p,h3) { margin:0; }
+.eco-material-publico .eco-ilustracion,.eco-material-publico .eco-imagen-material { width:5.2rem; max-height:3.75rem; object-fit:contain; }
+.eco-material-receptores { width:100%; border-top:1px solid var(--eco-borde,#d2ded4); margin-top:.25rem; padding-top:.45rem; }
+.eco-material-receptores ul { display:flex; flex-wrap:wrap; gap:.3rem; list-style:none; padding:0; margin:.3rem 0; }
+.eco-material-receptores a { display:inline-flex; align-items:center; gap:.25rem; border:1px solid var(--eco-borde,#d2ded4); border-radius:1rem; padding:.18rem .5rem; color:inherit; }
+.eco-material-receptores a .eco-icono { width:.9rem; height:.9rem; flex:none; }
+.eco-material-receptores summary { cursor:pointer; text-decoration:underline; }
+.eco-material-receptores p { margin:.35rem 0; }

@@ -2,12 +2,10 @@
 
 namespace App\Providers;
 
-use App\Http\Controllers\DemostracionController;
-use App\Paneles\DatosPanel;
-use App\Paneles\Demo\DatosDemostracion;
 use App\Services\CatalogoLocal;
 use App\Services\CatalogoPublico;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Auth\Notifications\ResetPassword;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,7 +14,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->when(DemostracionController::class)->needs(DatosPanel::class)->give(DatosDemostracion::class);
         $this->app->bind(CatalogoPublico::class, CatalogoLocal::class);
     }
 
@@ -25,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        ResetPassword::createUrlUsing(fn ($usuario, string $token) => rtrim(config('app.url'), '/')
+            .route('password.reset', ['token' => $token, 'email' => $usuario->getEmailForPasswordReset()], false));
     }
 }
