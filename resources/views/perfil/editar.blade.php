@@ -5,7 +5,7 @@
     @include('perfil.pestanas')
     @if(session('mensaje'))<p class="eco-notice" role="status">{{ session('mensaje') }}</p>@endif
     @if($errors->any())<p class="eco-notice eco-validation" role="alert">{{ $errors->first() }}</p>@endif
-    <form class="eco-personaje-editor" method="post" action="{{ route('perfil.guardar') }}" data-eco-personaje>
+    <form class="eco-personaje-editor" method="post" action="{{ route(($sesionKtor ?? null) ? 'ktor.personaje.guardar' : 'perfil.guardar') }}" data-eco-personaje>
         @csrf
         <div class="eco-card eco-personaje-preview" id="vista-eco-personaje">
             <h2 data-nombre-personaje>{{ $preferencias['nombre'] ?? 'Vista previa' }}</h2>

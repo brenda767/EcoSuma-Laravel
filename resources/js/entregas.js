@@ -1,9 +1,10 @@
-const formulario = document.querySelector('[data-lote]');
+const formulario = document.querySelector('[data-lote], [data-entrega-ktor], [data-busqueda-titular]');
 
 if (formulario) {
     const nombre = formulario.querySelector('[data-nombre]');
     const resultados = formulario.querySelector('[data-coincidencias]');
-    const ciudadano = formulario.elements.ciudadano_id;
+    const ciudadano = formulario.elements.ciudadano_id ?? formulario.elements.idCiudadano ?? formulario.elements.idUsuario;
+    const kt = !formulario.hasAttribute('data-lote');
     const lineas = formulario.querySelector('[data-lineas]');
     const resumenPersona = formulario.querySelector('[data-resumen-ciudadano]');
     const resumenMateriales = formulario.querySelector('[data-resumen-materiales]');
@@ -29,20 +30,21 @@ if (formulario) {
     });
     nombre.addEventListener('input', () => {
         ciudadano.value = '';
-        resumenPersona.textContent = 'Selecciona un ciudadano para continuar.';
+        if (resumenPersona) resumenPersona.textContent = 'Selecciona un ciudadano para continuar.';
         nombre.setCustomValidity('Selecciona un ciudadano de la lista.');
         consulta?.abort();
         clearTimeout(demora);
         const texto = nombre.value.trim();
         resultados.replaceChildren();
-        if (texto.length < 2) return;
+        const identificador = kt && /^\d+$/.test(texto);
+        if (!identificador && texto.length < (kt ? 3 : 2)) return;
 
         demora = setTimeout(async () => {
             consulta = new AbortController();
             const { signal } = consulta;
             try {
                 const url = new URL(formulario.dataset.busqueda);
-                url.searchParams.set('nombre', texto);
+                url.searchParams.set(identificador ? 'id' : 'nombre', texto);
                 const respuesta = await fetch(url, { signal, headers: { Accept: 'application/json' } });
                 if (!respuesta.ok) throw new Error();
                 const coincidencias = await respuesta.json();
@@ -52,13 +54,13 @@ if (formulario) {
                     const opcion = document.createElement('button');
                     opcion.type = 'button';
                     opcion.className = 'eco-button-secondary';
-                    opcion.textContent = persona.name + ' · ' + persona.codigo_ciudadano + ' · ' + (persona.colonia || 'Sin colonia registrada');
+                    opcion.textContent = kt ? persona.name : persona.name + ' · ' + persona.codigo_ciudadano + ' · ' + (persona.colonia || 'Sin colonia registrada');
                     opcion.addEventListener('click', () => {
                         ciudadano.value = persona.id;
                         nombre.value = persona.name;
                         nombre.setCustomValidity('');
                         resultados.textContent = opcion.textContent;
-                        resumenPersona.textContent = opcion.textContent;
+                        if (resumenPersona) resumenPersona.textContent = opcion.textContent;
                     });
                     resultados.append(opcion);
                 }
@@ -68,6 +70,7 @@ if (formulario) {
         }, 250);
     });
 
+    if (lineas) {
     function calcular() {
         let total = 0;
         resumenMateriales.replaceChildren();
@@ -125,4 +128,5 @@ if (formulario) {
         agregar(fila?.material || '', fila?.cantidad || '');
     }
     if (!lineas.children.length) agregar();
+    }
 }

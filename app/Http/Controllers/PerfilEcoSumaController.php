@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Ktor\PreferenciasPanel;
+use App\Services\Ktor\SesionWeb;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -32,15 +34,23 @@ final class PerfilEcoSumaController extends Controller
 
     public function editar(Request $request)
     {
-        $usuario = $this->personal($request);
+        $sesion = $this->sesionKtor($request);
+        if ($request->routeIs('ktor.personaje.*') && $sesion === null) {
+            return redirect()->route('login');
+        }
+        $usuario = $sesion ? PreferenciasPanel::cuenta($request, $sesion) : $this->personal($request);
 
-        return view('perfil.editar', ['animales' => self::ANIMALES, 'accesorios' => self::ACCESORIOS,
-            'fondos' => self::FONDOS, 'colores' => self::COLORES, 'conjuntos'=>self::CONJUNTOS, 'preferencias' => self::paraMostrar($usuario->ecopersonaje ?? [])]);
+        return response()->view('perfil.editar', ['animales' => self::ANIMALES, 'accesorios' => self::ACCESORIOS,
+            'fondos' => self::FONDOS, 'colores' => self::COLORES, 'conjuntos'=>self::CONJUNTOS, 'preferencias' => self::paraMostrar($usuario->ecopersonaje ?? []), 'sesionKtor' => $sesion], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     public function guardar(Request $request)
     {
-        $usuario = $this->personal($request);
+        $sesion = $this->sesionKtor($request);
+        if ($request->routeIs('ktor.personaje.*') && $sesion === null) {
+            return redirect()->route('login');
+        }
+        $usuario = $sesion ? PreferenciasPanel::cuenta($request, $sesion) : $this->personal($request);
         $accesorios = array_merge(...array_values(self::ACCESORIOS));
         if ($request->has('equipamiento')) {
             $request->validate(['equipamiento' => ['array', 'max:4']]);
@@ -61,9 +71,15 @@ final class PerfilEcoSumaController extends Controller
         } elseif (count($anterior['accesorios'] ?? []) > count(self::paraMostrar($anterior)['accesorios'])) {
             $datos['respaldo_anterior'] = $anterior;
         }
-        $usuario->forceFill(['ecopersonaje' => $datos])->save();
+        if ($sesion) {
+            $preferencias = PreferenciasPanel::leer($request, $sesion);
+            $preferencias['personaje'] = $datos;
+            PreferenciasPanel::guardar($request, $sesion, $preferencias);
+        } else {
+            $usuario->forceFill(['ecopersonaje' => $datos])->save();
+        }
 
-        return redirect()->route('perfil.editar')->with('mensaje', 'Tu EcoPersonaje está listo para acompañarte.');
+        return redirect()->route($sesion ? 'ktor.personaje.editar' : 'perfil.editar')->with('mensaje', 'Tu EcoPersonaje está listo para acompañarte.');
     }
 
     public static function paraMostrar(array $preferencias): array
@@ -80,6 +96,16 @@ final class PerfilEcoSumaController extends Controller
         $preferencias['accesorios'] = array_values($equipados);
 
         return $preferencias;
+    }
+
+    private function sesionKtor(Request $request): ?SesionWeb
+    {
+        if (! $request->routeIs('ktor.personaje.*')) {
+            return null;
+        }
+        abort_unless(config('services.ktor.operacion'), 404);
+
+        return SesionWeb::actual($request);
     }
 
     private function personal(Request $request)

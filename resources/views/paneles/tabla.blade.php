@@ -4,7 +4,7 @@
     <div class="eco-tabla" tabindex="0" role="region" aria-label="{{ $menu[$seccion] }}">
         <table>
             <thead><tr><th scope="col">N.º</th>@foreach($encabezados as $encabezado)<th scope="col">{{ $encabezado }}</th>@endforeach @isset($acciones)<th scope="col">Acción</th>@endisset</tr></thead>
-            <tbody>@foreach($registros as $indice => $fila)<tr><td>{{ (isset($filas) && method_exists($filas, 'firstItem') ? $filas->firstItem() : 1) + $loop->index }}</td>@foreach($fila as $valor)
+            <tbody>@foreach($registros as $indice => $fila)<tr><td>{{ (isset($filas) && is_object($filas) && method_exists($filas, 'firstItem') ? $filas->firstItem() : 1) + $loop->index }}</td>@foreach($fila as $valor)
                 <td @class(['eco-valor-numero' => is_numeric($valor)])>
                     @if(in_array($valor, ['Activo','Inactivo','Pendiente','Validado','Rechazado'], true))
                         <span class="eco-estado" data-activo="{{ (int) in_array($valor, ['Activo','Validado'], true) }}">{{ $valor }}</span>

@@ -4,6 +4,7 @@ namespace App\Services\Ktor;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -65,7 +66,53 @@ final class KtorClient
         return $payload;
     }
 
+    public function listasWeb(array $consultas, #[\SensitiveParameter] string $token): array
+    {
+        if ($consultas === []) {
+            return ['listas' => [], 'incompletas' => false];
+        }
+        $url = $this->url(https: true);
+        $respuestas = Http::pool(function (Pool $pool) use ($consultas, $token, $url): array {
+            $peticiones = [];
+            foreach ($consultas as $nombre => [$ruta, $query]) {
+                $peticiones[] = $this->configurar($pool->as((string) $nombre), $url)->withToken($token)->get($ruta, $query);
+            }
+
+            return $peticiones;
+        }, concurrency: 6);
+
+        $listas = [];
+        $incompletas = false;
+        foreach ($consultas as $nombre => $consulta) {
+            $respuesta = $respuestas[$nombre] ?? null;
+            if ($respuesta instanceof Response && $respuesta->unauthorized()) {
+                throw new KtorException(401, 'La sesión terminó. Inicia sesión para continuar.');
+            }
+            if (! ($respuesta instanceof Response) || ! $respuesta->ok()) {
+                $incompletas = true;
+                continue;
+            }
+
+            try {
+                $filas = $this->decode($respuesta, true);
+                if (array_filter($filas, static fn ($fila) => ! ($fila instanceof \stdClass))) {
+                    throw new KtorException(502, 'La API de EcoSuma devolvió una respuesta inesperada.');
+                }
+                $listas[$nombre] = $filas;
+            } catch (KtorException) {
+                $incompletas = true;
+            }
+        }
+
+        return ['listas' => $listas, 'incompletas' => $incompletas];
+    }
+
     private function client(bool $https = false): PendingRequest
+    {
+        return $this->configurar(Http::withOptions([]), $this->url($https));
+    }
+
+    private function url(bool $https): string
     {
         $url = rtrim(trim((string) config('services.ktor.url')), '/');
         $parts = parse_url($url);
@@ -76,8 +123,12 @@ final class KtorClient
             throw new KtorException(503, 'El catálogo estará disponible cuando se configure la conexión con EcoSuma.');
         }
 
-        $request = Http::baseUrl($url)->acceptJson()->withoutRedirecting()
-            ->connectTimeout(2)->timeout(5);
+        return $url;
+    }
+
+    private function configurar(PendingRequest $request, string $url): PendingRequest
+    {
+        $request->baseUrl($url)->acceptJson()->withoutRedirecting()->connectTimeout(2)->timeout(5);
 
         if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
             $request->withOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);

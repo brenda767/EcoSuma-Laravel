@@ -23,6 +23,8 @@ final class OperacionKtorTest extends TestCase
     {
         Http::fake([
             self::BASE.'/api/auth/web/login' => Http::response($this->autenticado('ADMINISTRADOR')),
+            self::BASE.'/api/web/admin/estadisticas/dashboard' => Http::response(['reciclaje' => [['total' => 1, 'pendientes' => 0, 'validadas' => 1, 'rechazadas' => 0, 'kg' => 1.25, 'piezas' => 0]], 'series' => (object) []]),
+            self::BASE.'/api/web/admin/centros-acopio*' => Http::response([]),
             self::BASE.'/api/web/admin/entregas*' => Http::response([[
                 'id' => 99, 'idCiudadano' => 51, 'idCentro' => 2, 'idMaterial' => 3,
                 'cantidad' => 1.25, 'puntosObtenidos' => 5, 'estado' => 'VALIDADO', 'fechaRegistro' => '2026-12-07T08:00:00Z',
@@ -32,15 +34,15 @@ final class OperacionKtorTest extends TestCase
         $this->iniciar()->assertRedirect(route('ktor.panel'))
             ->assertSessionHas('ecosuma.ktor.web', fn ($value) => is_string($value) && ! str_contains($value, self::JWT));
         $this->get('/operacion')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
-            ->assertSee('VALIDADO')->assertDontSee(self::JWT);
+            ->assertSee('Entregas confirmadas')->assertDontSee(self::JWT);
         $this->post('/operacion/entregas', ['idCiudadano' => 51])->assertForbidden();
         $this->get('/panel/administrador')->assertRedirect(route('login'));
 
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
         Http::assertSent(fn (Request $peticion) => $peticion->url() === self::BASE.'/api/auth/web/login'
             && $peticion->method() === 'POST' && $peticion['password'] === 'ClaveLocal9'
             && ! $peticion->hasHeader('Authorization'));
-        Http::assertSent(fn (Request $peticion) => str_starts_with($peticion->url(), self::BASE.'/api/web/admin/entregas')
+        Http::assertSent(fn (Request $peticion) => str_starts_with($peticion->url(), self::BASE.'/api/web/admin/estadisticas/dashboard')
             && $peticion->hasHeader('Authorization', 'Bearer '.self::JWT));
     }
 
@@ -48,7 +50,7 @@ final class OperacionKtorTest extends TestCase
     {
         Http::fake([
             self::BASE.'/api/auth/web/login' => Http::response($this->autenticado('ACOPIO')),
-            self::BASE.'/api/web/acopio/ciudadanos?id=51' => Http::response([['id' => 51, 'nombre' => 'Ciudadano', 'apellido' => 'de prueba']]),
+            self::BASE.'/api/web/acopio/ciudadanos?id=51&limite=25' => Http::response([['id' => 51, 'nombre' => 'Ciudadano', 'apellido' => 'de prueba']]),
             self::BASE.'/api/web/acopio/entregas' => Http::response(['id' => 17, 'estado' => 'PENDIENTE'], 201),
             self::BASE.'/api/web/acopio/entregas/17/confirmar' => Http::response(['id' => 17, 'estado' => 'VALIDADO']),
             self::BASE.'/api/web/acopio/entregas/18/rechazar' => Http::response(['id' => 18, 'estado' => 'RECHAZADO']),
@@ -77,6 +79,7 @@ final class OperacionKtorTest extends TestCase
             self::BASE.'/api/auth/web/login' => Http::sequence()
                 ->push($this->autenticado('CIUDADANO'))
                 ->push($this->autenticado('ACOPIO')),
+            self::BASE.'/api/web/acopio/estadisticas/dashboard' => Http::response([], 401),
             self::BASE.'/api/web/acopio/entregas*' => Http::response([], 401),
         ]);
 
@@ -100,7 +103,7 @@ final class OperacionKtorTest extends TestCase
         ]);
 
         $this->iniciar();
-        $this->get('/operacion/canjes')->assertOk()->assertSee('Indica un ID de ciudadano');
+        $this->get('/operacion/canjes')->assertOk()->assertSee('data-busqueda-titular', false)->assertSee('name="idUsuario"', false);
         $this->post('/operacion/beneficios', ['nombre' => 'Beneficio de prueba', 'puntosRequeridos' => '2.50', 'stockInicial' => 3])
             ->assertSessionHas('mensaje', 'Beneficio creado.');
         $this->get('/operacion/canjes?idUsuario=51')->assertOk()->assertSee('Beneficio de prueba')->assertSee('12.75');

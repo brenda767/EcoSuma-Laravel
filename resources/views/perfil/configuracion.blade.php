@@ -13,7 +13,21 @@
         default=>[],
     };
 @endphp
-<form class="eco-card eco-config {{ $pestana === 'cuenta' ? 'eco-form eco-cuenta-form' : ($pestana === 'seguridad' ? 'eco-seguridad-form' : ($pestana === 'notificaciones' ? 'eco-form' : 'eco-preferencias-form')) }}" method="post" action="{{ route('configuracion.guardar',$pestana) }}" @if($campos) data-preferencias @endif>
+@if(($sesionKtor ?? null) && !$campos)
+    <section class="eco-card eco-config">
+        @if($pestana === 'cuenta')
+            <h2>Información personal</h2>
+            @include('perfil.personaje',['preferencias'=>$cuenta->ecopersonaje ?? [],'vistaPrevia'=>false])
+            <dl><dt>Nombre completo</dt><dd>{{ $cuenta->name }}</dd>
+                @if($cuenta->email)<dt>Correo electrónico</dt><dd>{{ $cuenta->email }}</dd>@endif
+                <dt>Rol</dt><dd>{{ $cuenta->rol->value }}</dd></dl>
+        @else
+            <h2>Contraseña</h2>
+            <a class="eco-button-secondary" href="{{ route('password.request') }}">Recuperar contraseña</a>
+        @endif
+    </section>
+@else
+<form class="eco-card eco-config {{ $pestana === 'cuenta' ? 'eco-form eco-cuenta-form' : ($pestana === 'seguridad' ? 'eco-seguridad-form' : ($pestana === 'notificaciones' ? 'eco-form' : 'eco-preferencias-form')) }}" method="post" action="{{ route(($sesionKtor ?? null) ? 'ktor.configuracion.guardar' : 'configuracion.guardar',$pestana) }}" @if($campos) data-preferencias @endif>
     @csrf
     @if($pestana === 'cuenta')
         <div class="eco-gestion">
@@ -96,5 +110,6 @@
 </form>
 @if($pestana === 'seguridad')
     @include('perfil.google')
+@endif
 @endif
 @endsection

@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CatalogoPublico::class, fn ($app) => $app->make(
-            $app->isProduction() ? Catalogo::class : CatalogoLocal::class,
+            ($app->isProduction() || config('services.ktor.operacion')) ? Catalogo::class : CatalogoLocal::class,
         ));
     }
 

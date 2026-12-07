@@ -1,8 +1,11 @@
 @php
-    $personal = auth()->user();
-    $privado = $personal?->activo && ! $personal->password_pending && ($personal->rol->value === 'ADMINISTRADOR'
-        || ($personal->rol->value === 'ACOPIO' && $personal->centro?->activo));
-    $panelPersonal = $privado ? 'panel.'.strtolower($personal->rol->value) : null;
+    $sesionKtor = config('services.ktor.operacion') ? \App\Services\Ktor\SesionWeb::actual(request()) : null;
+    $personal = $sesionKtor
+        ? \App\Services\Ktor\PreferenciasPanel::cuenta(request(), $sesionKtor)
+        : (config('services.ktor.operacion') ? null : auth()->user());
+    $privado = $sesionKtor !== null || ($personal?->activo && ! $personal->password_pending && ($personal->rol->value === 'ADMINISTRADOR'
+        || ($personal->rol->value === 'ACOPIO' && $personal->centro?->activo)));
+    $panelPersonal = $sesionKtor ? 'ktor.panel' : ($privado ? 'panel.'.strtolower($personal->rol->value) : null);
 @endphp
 <!doctype html>
 <html lang="es" @if($privado) @foreach($personal->preferencias ?? [] as $clave => $valor) data-{{ $clave }}="{{ $valor }}" @endforeach @else data-tema="auto" @endif>

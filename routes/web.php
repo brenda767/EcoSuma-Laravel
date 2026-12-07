@@ -4,6 +4,7 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\AdministracionKtorController;
 use App\Http\Controllers\CiudadanosController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\FormularioKtorController;
 use App\Http\Controllers\GestionEcoSumaController;
 use App\Http\Controllers\ProgramaEcoSumaController;
 use App\Http\Controllers\RecuperacionController;
@@ -33,7 +34,26 @@ Route::get('/iniciar-sesion', [SesionController::class, 'mostrar'])->name('login
 Route::post('/iniciar-sesion', [SesionController::class, 'iniciar'])->middleware('throttle:8,1')->name('login.iniciar');
 Route::post('/cerrar-sesion', [SesionController::class, 'cerrar'])->name('logout');
 Route::prefix('operacion')->name('ktor.')->group(function (): void {
+    Route::get('/configuracion/{pestana?}', [ConfiguracionEcoSumaController::class, 'editar'])
+        ->whereIn('pestana', ['cuenta', 'apariencia', 'accesibilidad', 'notificaciones', 'seguridad'])->name('configuracion.editar');
+    Route::post('/configuracion/{pestana}', [ConfiguracionEcoSumaController::class, 'guardarKtor'])
+        ->whereIn('pestana', ['apariencia', 'accesibilidad', 'notificaciones'])->name('configuracion.guardar');
+    Route::get('/personalizacion/eco-personaje', [PerfilEcoSumaController::class, 'editar'])->name('personaje.editar');
+    Route::post('/personalizacion/eco-personaje', [PerfilEcoSumaController::class, 'guardar'])->name('personaje.guardar');
     Route::get('/reciclaje/pdf', [OperacionKtorController::class, 'reporte'])->name('reciclaje.pdf');
+    Route::get('/formularios/{tipo}', [FormularioKtorController::class, 'editar'])->name('formularios.nuevo');
+    Route::get('/formularios/{tipo}/{id}', [FormularioKtorController::class, 'editar'])->whereNumber('id')->name('formularios.editar');
+    Route::post('/personal', [AdministracionKtorController::class, 'crearPersonal'])->name('personal.crear');
+    Route::put('/personal/{id}/centro', [AdministracionKtorController::class, 'asignarCentro'])->whereNumber('id')->name('personal.centro');
+    Route::put('/beneficios/{id}', [AdministracionKtorController::class, 'editarBeneficio'])->whereNumber('id')->name('beneficios.editar');
+    Route::put('/beneficios/{id}/{accion}', [AdministracionKtorController::class, 'estadoBeneficio'])
+        ->whereNumber('id')->whereIn('accion', ['stock', 'desactivar', 'reactivar'])->name('beneficios.estado');
+    Route::put('/programas/campanas/{id}/centros/{accion}', [AdministracionKtorController::class, 'centroCampana'])
+        ->whereNumber('id')->whereIn('accion', ['asignar', 'desactivar'])->name('programas.centros');
+    Route::put('/programas/{tipo}/{id}', [AdministracionKtorController::class, 'editarPrograma'])
+        ->whereNumber('id')->whereIn('tipo', ['talleres', 'campanas'])->name('programas.editar');
+    Route::get('/buscar/ciudadanos', [OperacionKtorController::class, 'buscarCiudadanos'])
+        ->middleware('throttle:45,1,buscar-ciudadanos-ktor')->name('ciudadanos.buscar');
     Route::get('/{seccion?}', [OperacionKtorController::class, 'panel'])->name('panel');
     Route::post('/entregas', [OperacionKtorController::class, 'registrarEntrega'])->name('entregas.registrar');
     Route::put('/entregas/{id}/{accion}', [OperacionKtorController::class, 'resolverEntrega'])
@@ -41,6 +61,7 @@ Route::prefix('operacion')->name('ktor.')->group(function (): void {
     Route::post('/ciudadanos', [OperacionKtorController::class, 'registrarCiudadano'])->name('ciudadanos.registrar');
     Route::post('/centros', [OperacionKtorController::class, 'crearCentro'])->name('centros.crear');
     Route::put('/mi-centro', [OperacionKtorController::class, 'editarMiCentro'])->name('centro.editar');
+    Route::post('/materiales/catalogo', [AdministracionKtorController::class, 'crearMaterial'])->name('materiales.crear');
     Route::post('/materiales', [OperacionKtorController::class, 'agregarMaterial'])->name('materiales.agregar');
     Route::put('/materiales/{id}', [OperacionKtorController::class, 'cambiarMaterial'])->whereNumber('id')->name('materiales.cambiar');
     Route::post('/beneficios', [AdministracionKtorController::class, 'crearBeneficio'])->name('beneficios.crear');

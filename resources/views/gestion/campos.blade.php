@@ -34,6 +34,7 @@
         @else
             <input name="{{ $clave }}" type="{{ $campo['type'] ?? 'text' }}" @if(($campo['type'] ?? '') === 'number') step="any" @endif
                 @if(($campo['type'] ?? '') === 'file') accept="image/png,image/jpeg,image/webp"
+                @elseif(($campo['type'] ?? '') === 'password') autocomplete="new-password"
                 @else value="{{ is_scalar($valor) ? $valor : '' }}" @endif
                 @required(in_array('required', $campo['rules'] ?? [], true))>
         @endif

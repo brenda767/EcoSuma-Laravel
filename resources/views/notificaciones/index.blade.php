@@ -3,6 +3,9 @@
 @section('contenido')
 <section>
     <header class="eco-panel-header"><h1>Notificaciones</h1></header>
+    @if(isset($sinContrato))
+        <div class="eco-card eco-respuesta" role="status">@include('navegacion.icono', ['icono' => 'campana'])<p>{{ $sinContrato }}</p></div>
+    @else
     <div class="eco-card eco-aviso-filtros">
     <nav class="eco-aviso-categorias" aria-label="Categorías de notificaciones">
         @foreach([''=>'Todas','pendientes'=>'Sin leer']+$categorias as $clave=>$nombre)
@@ -32,5 +35,6 @@
     @endforelse
     </div>
     {{ $avisos->links('paneles.paginacion') }}
+    @endif
 </section>
 @endsection

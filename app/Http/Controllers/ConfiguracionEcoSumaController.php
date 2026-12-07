@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\CorreoDeCuenta;
+use App\Services\Ktor\PreferenciasPanel;
+use App\Services\Ktor\SesionWeb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -31,7 +33,49 @@ final class ConfiguracionEcoSumaController extends Controller
 
     public function editar(Request $request, string $pestana = 'cuenta')
     {
+        if ($request->routeIs('ktor.configuracion.*')) {
+            $sesion = $this->sesionKtor($request);
+            if ($sesion === null) {
+                return redirect()->route('login');
+            }
+
+            return response()->view('perfil.configuracion', [
+                'pestana' => $pestana, 'cuenta' => PreferenciasPanel::cuenta($request, $sesion), 'opciones' => self::OPCIONES,
+                'sesionKtor' => $sesion,
+            ], 200, ['Cache-Control' => 'private, no-store']);
+        }
+
         return view('perfil.configuracion', ['pestana'=>$pestana, 'cuenta'=>$request->user(), 'opciones'=>self::OPCIONES]);
+    }
+
+    public function guardarKtor(Request $request, string $pestana)
+    {
+        $sesion = $this->sesionKtor($request);
+        if ($sesion === null) {
+            return redirect()->route('login');
+        }
+        $claves = match ($pestana) {
+            'apariencia' => ['tema', 'letra', 'acento', 'densidad', 'lateral'],
+            'accesibilidad' => ['contraste', 'movimiento', 'letra', 'enfoque'],
+            'notificaciones' => ['sonido', 'avisos', 'reacciones', 'presentacion'],
+        };
+        $permitidas = array_intersect_key(self::OPCIONES, array_flip($claves));
+        $reglas = array_map(fn ($valores) => ['sometimes', Rule::in(array_keys($valores))], $permitidas);
+        $datos = $request->validate($reglas + ['restablecer' => ['sometimes', 'boolean']]);
+        $valores = PreferenciasPanel::leer($request, $sesion);
+        $valores['apariencia'] = ($datos['restablecer'] ?? false)
+            ? array_diff_key($valores['apariencia'], $permitidas)
+            : array_intersect_key($datos, $permitidas) + $valores['apariencia'];
+        PreferenciasPanel::guardar($request, $sesion, $valores);
+
+        return redirect()->route('ktor.configuracion.editar', $pestana)->with('mensaje', 'Tus cambios se guardaron correctamente.');
+    }
+
+    private function sesionKtor(Request $request): ?SesionWeb
+    {
+        abort_unless(config('services.ktor.operacion'), 404);
+
+        return SesionWeb::actual($request);
     }
 
     public function guardar(Request $request, string $pestana, CorreoDeCuenta $correo)

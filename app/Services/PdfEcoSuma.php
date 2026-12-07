@@ -65,9 +65,17 @@ final class PdfEcoSuma
         return $this->renderizar($html, $seccion, $filas->count(), count($columnas));
     }
 
-    public function reporteKtor(string $titulo, array $filas, array $columnas, array $filtros): \Illuminate\Http\Response
+    public function reporteKtor(string $titulo, array $filas, array $columnas, array $filtros,
+        string $responsable, string $perfil): \Illuminate\Http\Response
     {
-        $html = view('paneles.ktor-pdf', compact('titulo', 'filas', 'columnas', 'filtros'))->render();
+        $encabezados = array_values($columnas);
+        $seccion = isset($columnas['etiquetaColonia']) ? 'reportes' : 'reciclajes';
+        $filtros = array_filter(['desde' => $filtros['fechaInicio'] ?? null, 'hasta' => $filtros['fechaFin'] ?? null,
+            'colonia' => $filtros['colonia'] ?? null]);
+        $totales = ['Grupos' => count($filas)];
+        $filas = array_map(static fn ($fila) => array_map(static fn ($campo) => $fila->{$campo} ?? '—', $columnas), $filas);
+        $html = view('paneles.pdf', compact('titulo', 'filas', 'encabezados', 'filtros', 'totales', 'seccion', 'responsable', 'perfil')
+            + ['centro' => null, 'rangoDatos' => [], 'serie' => [], 'tendencia' => null, 'detalleMateriales' => collect()])->render();
 
         return $this->renderizar($html, 'reciclaje-ktor', count($filas), count($columnas));
     }

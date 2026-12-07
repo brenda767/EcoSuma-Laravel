@@ -7,7 +7,9 @@
                 @if($modo)
                     <p>Explora los resultados por período y criterios de la consulta.</p>
                 @endif
-                @if($acopio)<p>{{ $actor->centro->codigo_publico }} · {{ \App\Support\PresentacionEcoSuma::texto($actor->centro->nombre) }}</p>@endif
+                @if($acopio && $actor->centro)
+                    <p>{{ implode(' · ', array_filter([$actor->centro->codigo_publico ?? null, $actor->centro->nombre ?? null])) }}</p>
+                @endif
             </header>
             @if(session('mensaje'))<div class="eco-notice eco-panel-notice eco-respuesta" role="status">
                 @include('perfil.personaje',['preferencias'=>$actor->ecopersonaje ?? [],'vistaPrevia'=>false,'animo'=>'alegre'])
@@ -22,8 +24,9 @@
             @if($seccion === 'resumen')
                 <div class="eco-bienvenida eco-card">
     <div><h2>Hola, {{ \App\Support\PresentacionEcoSuma::texto($actor->name) }}</h2>
-        @if($acopio)<p>{{ $indicadores['Entregas pendientes'] }} entregas pendientes en tu centro.</p>
-            <a class="eco-button-secondary" href="{{ route('panel.acopio', 'reciclajes') }}">Abrir entregas</a>
+        @if($acopio)
+            @isset($indicadores['Entregas pendientes'])<p>{{ $indicadores['Entregas pendientes'] }} entregas pendientes en tu centro.</p>@endisset
+            <a class="eco-button-secondary" href="{{ isset($sesionOperativa) ? route('ktor.panel', 'entregas') : route('panel.acopio', 'reciclajes') }}">Abrir entregas</a>
         @else<p>Consulta el impacto de EcoSuma en el período seleccionado.</p>@endif
     </div>
     <div class="eco-bienvenida-figuras">
@@ -31,7 +34,12 @@
         @include('perfil.personaje', ['preferencias' => $actor->ecopersonaje ?? [], 'vistaPrevia' => false,'animo'=>'saludo'])
     </div>
 </div>
+@if(!empty($error) && isset($sesionOperativa))
+    <p class="eco-notice eco-validation" role="alert">{{ $error }}</p>
+@endif
 @include('paneles.dashboard')
+            @elseif(isset($sesionOperativa))
+                @include('paneles.modulos-ktor')
             @elseif($acopio && $seccion === 'materiales')
                 @include('paneles.aceptacion')
             @else

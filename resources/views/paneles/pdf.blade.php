@@ -17,7 +17,7 @@ th{background:#174b35;color:white;text-align:left}thead{display:table-header-gro
 <body>
 <header>
     <table class="encabezado"><tr><td><img class="marca" src="data:image/jpeg;base64,{{ base64_encode(file_get_contents(public_path('imagenes/logo-ecosuma-pdf.jpg'))) }}" alt="EcoSuma. Cada acción suma"></td><td>
-    <div class="institucional">ECOSUMA · REPORTE INSTITUCIONAL</div><h1>{{ $titulo }}</h1>Fecha de emisión: {{ now('America/Mexico_City')->format('d/m/Y H:i') }} · Responsable: {{ \App\Support\PresentacionEcoSuma::texto(auth()->user()?->name ?? $perfil) }} ({{ $perfil }})
+    <div class="institucional">ECOSUMA · REPORTE INSTITUCIONAL</div><h1>{{ $titulo }}</h1>Fecha de emisión: {{ now('America/Mexico_City')->format('d/m/Y H:i') }} · Responsable: {{ \App\Support\PresentacionEcoSuma::texto($responsable ?? auth()->user()?->name ?? $perfil) }} ({{ $perfil }})
     @if($centro)<br>Centro de acopio {{ $centro->codigo_publico }} · {{ $centro->nombre }}@endif
     </td></tr></table>
 </header>
