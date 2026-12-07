@@ -28,8 +28,8 @@ final class CrearAdministradorEcoSuma extends Command
 
         $nombre = trim((string) $this->ask('Nombre del administrador'));
         $correo = strtolower(trim((string) $this->ask('Correo electronico')));
-        $password = $this->secret('Contrasena (minimo 12 caracteres)');
-        $confirmacion = $this->secret('Confirmar contrasena');
+        $password = $this->secret('Contrasena (minimo 12 caracteres)', false);
+        $confirmacion = $this->secret('Confirmar contrasena', false);
 
         $validator = Validator::make([
             'name' => $nombre,
